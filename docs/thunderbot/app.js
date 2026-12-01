@@ -13,11 +13,12 @@
   }
 
   // ── Settings ────────────────────────────────────────────────────────────
-  var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-  var API = LOCAL ? 'http://127.0.0.1:5001' : 'https://gha-app-879893788948.us-central1.run.app';
-  // Public by design (only works on this site); a test key when run locally.
+  // A test copy of the page can bring its own settings (window.ThunderBotDev); the site never does.
+  var DEV = window.ThunderBotDev || null;
+  var API = (DEV && DEV.api) || 'https://gha-app-879893788948.us-central1.run.app';
+  // Public by design: it only works on this site.
   var TURNSTILE_SITE_KEY = '0x4AAAAAAGaBYe8KNCr-KNOz';
-  var SITE_KEY = LOCAL ? '1x00000000000000000000BB' : TURNSTILE_SITE_KEY;
+  var SITE_KEY = (DEV && DEV.siteKey) || TURNSTILE_SITE_KEY;
   var PAGE_URL = 'https://triveer.ai/thunderbot/';
   var OFFICE_PHONE = '623-465-4776';
   var MAX_LEN = 1000;
@@ -57,10 +58,10 @@
       question: 'Your question', placeholder: 'Ask Thunder anything…', send: 'Send',
       // While Thunder works on an answer, one at a time in a random order (see addTyping).
       thinking: ['Charging up ⚡', 'Flipping through the handbook 📖', 'Checking the calendar 📅', 'Putting on my thinking cap 🎓',
-                 'Sharpening my pencil ✏️', 'Digging through my backpack 🎒', 'Reading the bulletin board 📌',
-                 'Flapping through the folders 🗂️', 'Walking (not running) to the library 📚', 'Doing the math 🧮',
-                 'Highlighting the good parts 🖍️', 'Checking my notes 📝', 'Raising my wing 🙋', 'Double-checking my homework ✅',
-                 'Soaring through the school pages 🦅', 'Writing it down neatly ✍️'],
+        'Sharpening my pencil ✏️', 'Digging through my backpack 🎒', 'Reading the bulletin board 📌',
+        'Flapping through the folders 🗂️', 'Walking (not running) to the library 📚', 'Doing the math 🧮',
+        'Highlighting the good parts 🖍️', 'Checking my notes 📝', 'Raising my wing 🙋', 'Double-checking my homework ✅',
+        'Soaring through the school pages 🦅', 'Writing it down neatly ✍️'],
       almost: 'Almost there…',
       nextLabel: 'Suggested questions',
       rate: 'Whoa, speedrun! ⚡ Give me a few seconds, then try again.',
@@ -78,9 +79,16 @@
       menu: 'Menu', newChat: '✨ New chat', language: 'Language', theme: 'Theme',
       themes: { auto: 'Match my device', light: '☀️ Light', dark: '🌙 Dark' },
       shareApp: '📤 Share ThunderBot', shareText: 'Ask ThunderBot anything about Great Hearts Anthem:',
-      install: '📲 Add to home screen', installIOS: 'On iPhone: tap Share, then Add to Home Screen.',
+      install: '📲 Add to home screen', installNote: 'Add ThunderBot to your home screen:',
+      installHow: {
+        iosSafari: ['Tap the Share button (the square with an arrow pointing up) in the toolbar.', 'Scroll down and tap “Add to Home Screen”.', 'Tap “Add”.'],
+        iosChrome: ['Tap the Share button (the square with an arrow pointing up) in the address bar at the top. Or tap ••• and then Share.', 'Scroll down and tap “Add to Home Screen”.', 'Tap “Add”.'],
+        iosOther: ['Tap your browser’s Share button, then “Add to Home Screen”.', 'Don’t see it? Open this page in Safari and add it from there.'],
+        inApp: ['This app’s built-in browser can’t add pages to your home screen.', 'Open the page in Safari or Chrome (look for “Open in browser” in the ••• menu), then add it from there.'],
+        android: ['Open the browser menu (⋮) at the top right.', 'Tap “Add to Home screen” or “Install app”.']
+      },
       about: 'About ThunderBot',
-      aboutText: "ThunderBot is powered by TriVeer.AI. It answers from Great Hearts Anthem's public website, day or night, in English, Spanish and Chinese. It's an independent helper, not an official Great Hearts channel, so please confirm anything important with the front office. Use it at your own risk: answers are generated automatically and can be wrong.",
+      aboutText: "ThunderBot is powered by TriVeer.ai, It answers from Great Hearts Anthem's data, day or night, in English, Spanish and Chinese. It's an independent helper, not an official Great Hearts channel, so please confirm anything important with the front office. Use it at your own risk: answers are generated using school data and can be wrong.",
       privacy: 'Privacy', close: 'Close', langNow: 'Language: English',
       powered: ['Powered by ', ''], noPersonal: "Please don't share personal info",
       brandLabel: 'ThunderBot: start a new chat', newChatDone: 'New chat started.', undo: 'Undo',
@@ -99,10 +107,10 @@
       },
       question: 'Tu pregunta', placeholder: 'Pregúntale a Thunder…', send: 'Enviar',
       thinking: ['Cargando energía ⚡', 'Revisando el manual 📖', 'Mirando el calendario 📅', 'Encendiendo las neuronas 🧠',
-                 'Sacándole punta al lápiz ✏️', 'Buscando en mi mochila 🎒', 'Leyendo el tablero de anuncios 📌',
-                 'Aleteando entre carpetas 🗂️', 'Caminando (sin correr) a la biblioteca 📚', 'Haciendo cuentas 🧮',
-                 'Subrayando lo importante 🖍️', 'Repasando mis apuntes 📝', 'Levantando el ala 🙋', 'Revisando la tarea dos veces ✅',
-                 'Volando por las páginas de la escuela 🦅', 'Escribiéndolo con buena letra ✍️'],
+        'Sacándole punta al lápiz ✏️', 'Buscando en mi mochila 🎒', 'Leyendo el tablero de anuncios 📌',
+        'Aleteando entre carpetas 🗂️', 'Caminando (sin correr) a la biblioteca 📚', 'Haciendo cuentas 🧮',
+        'Subrayando lo importante 🖍️', 'Repasando mis apuntes 📝', 'Levantando el ala 🙋', 'Revisando la tarea dos veces ✅',
+        'Volando por las páginas de la escuela 🦅', 'Escribiéndolo con buena letra ✍️'],
       almost: 'Ya casi…',
       nextLabel: 'Preguntas sugeridas',
       rate: '¡Uy, qué rápido! ⚡ Espera unos segundos e inténtalo de nuevo.',
@@ -120,7 +128,14 @@
       menu: 'Menú', newChat: '✨ Nuevo chat', language: 'Idioma', theme: 'Tema',
       themes: { auto: 'Igual que mi dispositivo', light: '☀️ Claro', dark: '🌙 Oscuro' },
       shareApp: '📤 Compartir ThunderBot', shareText: 'Pregúntale a ThunderBot sobre Great Hearts Anthem:',
-      install: '📲 Agregar a la pantalla de inicio', installIOS: 'En iPhone: toca Compartir y luego Agregar a inicio.',
+      install: '📲 Agregar a la pantalla de inicio', installNote: 'Agrega ThunderBot a tu pantalla de inicio:',
+      installHow: {
+        iosSafari: ['Toca el botón Compartir (el cuadrado con una flecha hacia arriba) en la barra de herramientas.', 'Desliza hacia abajo y toca “Agregar a inicio”.', 'Toca “Agregar”.'],
+        iosChrome: ['Toca el botón Compartir (el cuadrado con una flecha hacia arriba) en la barra de direcciones, arriba. O toca ••• y luego Compartir.', 'Desliza hacia abajo y toca “Agregar a inicio”.', 'Toca “Agregar”.'],
+        iosOther: ['Toca el botón Compartir de tu navegador y luego “Agregar a inicio”.', '¿No lo ves? Abre esta página en Safari y agrégala desde ahí.'],
+        inApp: ['El navegador integrado de esta app no puede agregar páginas a tu pantalla de inicio.', 'Abre la página en Safari o Chrome (busca “Abrir en el navegador” en el menú •••) y agrégala desde ahí.'],
+        android: ['Abre el menú del navegador (⋮) arriba a la derecha.', 'Toca “Agregar a la pantalla principal” o “Instalar aplicación”.']
+      },
       about: 'Acerca de ThunderBot',
       aboutText: 'ThunderBot funciona con la tecnología de TriVeer.AI. Responde con la información pública del sitio web de Great Hearts Anthem, de día o de noche, en inglés, español y chino. Es un ayudante independiente, no un canal oficial de Great Hearts, así que confirma lo importante con la oficina. Úsalo bajo tu propio riesgo: las respuestas se generan automáticamente y pueden ser incorrectas.',
       privacy: 'Privacidad', close: 'Cerrar', langNow: 'Idioma: español',
@@ -141,10 +156,10 @@
       },
       question: '你的问题', placeholder: '有什么想问 Thunder 的？', send: '发送',
       thinking: ['正在充电 ⚡', '正在翻阅手册 📖', '正在查看校历 📅', '戴上思考帽 🎓',
-                 '正在削铅笔 ✏️', '翻翻我的书包 🎒', '看看公告栏 📌',
-                 '扑腾着翅膀翻文件夹 🗂️', '走去图书馆（走廊不许跑）📚', '算一算 🧮',
-                 '正在划重点 🖍️', '翻翻笔记 📝', '举起翅膀抢答 🙋', '再检查一遍作业 ✅',
-                 '在学校网页上空盘旋 🦅', '工工整整写下来 ✍️'],
+        '正在削铅笔 ✏️', '翻翻我的书包 🎒', '看看公告栏 📌',
+        '扑腾着翅膀翻文件夹 🗂️', '走去图书馆（走廊不许跑）📚', '算一算 🧮',
+        '正在划重点 🖍️', '翻翻笔记 📝', '举起翅膀抢答 🙋', '再检查一遍作业 ✅',
+        '在学校网页上空盘旋 🦅', '工工整整写下来 ✍️'],
       almost: '马上就好…',
       nextLabel: '推荐的问题',
       rate: '哇，太快啦！⚡ 请稍等几秒再试。',
@@ -162,7 +177,14 @@
       menu: '菜单', newChat: '✨ 新对话', language: '语言', theme: '主题',
       themes: { auto: '跟随设备', light: '☀️ 浅色', dark: '🌙 深色' },
       shareApp: '📤 分享 ThunderBot', shareText: '关于 Great Hearts Anthem 的问题，都可以问 ThunderBot：',
-      install: '📲 添加到主屏幕', installIOS: '在 iPhone 上：点击“分享”，然后选择“添加到主屏幕”。',
+      install: '📲 添加到主屏幕', installNote: '把 ThunderBot 添加到主屏幕：',
+      installHow: {
+        iosSafari: ['点击工具栏中的“分享”按钮（带向上箭头的方框）。', '向下滑动，点击“添加到主屏幕”。', '点击“添加”。'],
+        iosChrome: ['点击顶部地址栏中的“分享”按钮（带向上箭头的方框），或点击 ••• 再选“分享”。', '向下滑动，点击“添加到主屏幕”。', '点击“添加”。'],
+        iosOther: ['点击浏览器的“分享”按钮，然后选择“添加到主屏幕”。', '找不到？请用 Safari 打开本页再添加。'],
+        inApp: ['这个应用的内置浏览器无法把网页添加到主屏幕。', '请在 Safari 或 Chrome 中打开本页（在 ••• 菜单中找“在浏览器中打开”），再从那里添加。'],
+        android: ['打开浏览器右上角的菜单（⋮）。', '点击“添加到主屏幕”或“安装应用”。']
+      },
       about: '关于 ThunderBot',
       aboutText: 'ThunderBot 由 TriVeer.AI 提供技术支持，回答内容来自 Great Hearts Anthem 的公开网站，全天候支持英文、西班牙文和中文。它是独立的小助手，不是 Great Hearts 的官方渠道，重要事项请向学校前台确认。使用风险自负：回答由系统自动生成，可能有误。',
       privacy: '隐私', close: '关闭', langNow: '语言：简体中文',
@@ -236,10 +258,14 @@
   // over the answer, never while a phone's keyboard is up (send() puts it
   // away), never with reduced motion (he reacts in the logo instead), and
   // never for a worried visitor (wellbeing: calm).
-  var REACTIONS = { events: 'celebrate', athletics: 'celebrate', lunch: 'yum', dress_code: 'proud',
-                    academics: 'aha', ap_clep: 'aha', enrollment: 'welcome', clubs: 'dance' };
-  var THEN = { celebrate: 'happy', shrug: 'tilt', yum: 'happy', proud: 'wink', aha: 'nod', welcome: 'wave',
-               dance: 'spin', happy: 'wave' };     // a second move, to fill the ~4 seconds
+  var REACTIONS = {
+    events: 'celebrate', athletics: 'celebrate', lunch: 'yum', dress_code: 'proud',
+    academics: 'aha', ap_clep: 'aha', enrollment: 'welcome', clubs: 'dance'
+  };
+  var THEN = {
+    celebrate: 'happy', shrug: 'tilt', yum: 'happy', proud: 'wink', aha: 'nod', welcome: 'wave',
+    dance: 'spin', happy: 'wave'
+  };     // a second move, to fill the ~4 seconds
   var sincePop = POP_EVERY;                         // answers since the last pop-out (the first answer may pop)
   var endPop = null;                                // sends a pop-out home early
 
@@ -295,10 +321,10 @@
     // Out of the header face and back into it: only transform and opacity move.
     var f = face.getBoundingClientRect();
     var away = 'translate(' + Math.round(f.left + f.width / 2 - (spot.x + spot.w / 2)) + 'px,' +
-               Math.round(f.top + f.height / 2 - (spot.y + spot.h * 0.3)) + 'px) scale(' + (f.width * 1.6 / spot.w).toFixed(3) + ')';
+      Math.round(f.top + f.height / 2 - (spot.y + spot.h * 0.3)) + 'px) scale(' + (f.width * 1.6 / spot.w).toFixed(3) + ')';
     face.classList.add('away');
     var grow = box.animate([{ transform: away, opacity: 0 }, { transform: 'none', opacity: 1 }],
-                           { duration: 520, easing: 'cubic-bezier(.3,1.45,.5,1)' });
+      { duration: 520, easing: 'cubic-bezier(.3,1.45,.5,1)' });
     // The person scrolls, taps or types: Thunder heads home (the spot could
     // cover text after a scroll). The page's own scrolling doesn't count.
     var USER = ['wheel', 'touchmove', 'keydown', 'pointerdown'];
@@ -310,7 +336,7 @@
       endPop = null;
       USER.forEach(function (type) { window.removeEventListener(type, finish, true); });
       var back = box.animate([{ transform: 'none', opacity: 1 }, { transform: away, opacity: 0 }],
-                             { duration: 420, easing: 'cubic-bezier(.5,0,.75,.2)', fill: 'forwards' });
+        { duration: 420, easing: 'cubic-bezier(.5,0,.75,.2)', fill: 'forwards' });
       var cleanup = function () { bird.destroy(); box.remove(); face.classList.remove('away'); };
       back.finished.then(cleanup, cleanup);
     }
@@ -405,7 +431,7 @@
     $('themeTitle').textContent = L.theme;
     $('shareApp').textContent = L.shareApp;
     $('install').textContent = L.install;
-    $('installHint').textContent = L.installIOS;
+    if (!$('installHint').hidden) renderInstallSteps();
     $('aboutTitle').textContent = L.about;
     $('aboutText').textContent = L.aboutText;
     $('privacyLink').textContent = L.privacy;
@@ -632,7 +658,7 @@
   function burst(btn, emoji) {
     if (reduceMotion || typeof btn.animate !== 'function') return;
     btn.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35)', offset: 0.35 }, { transform: 'scale(1)' }],
-                { duration: 380, easing: 'cubic-bezier(.3,1.5,.5,1)' });
+      { duration: 380, easing: 'cubic-bezier(.3,1.5,.5,1)' });
     var r = btn.getBoundingClientRect();
     for (var i = 0; i < 5; i++) {
       var s = el('span', 'burst', emoji);
@@ -979,8 +1005,8 @@
     if (!forceNew && state.pass && state.pass.exp > Date.now() + 60000) return Promise.resolve(state.pass.token);
     clearPass();
     if (!SITE_KEY) return Promise.reject(new Error('not-ready'));
-    // Local testing offline.
-    if (LOCAL && state.tsReady === 'failed') return exchange(null);
+    // A test copy whose person check couldn't load carries on without it.
+    if (DEV && state.tsReady === 'failed') return exchange(null);
     return new Promise(function (resolve, reject) {
       var w = { resolve: resolve, reject: reject };
       w.timer = setTimeout(function () {
@@ -1052,8 +1078,10 @@
         var d = r.data;
         if (r.status === 200 && d.reply) {
           checkMemory(d.memory);
-          var entry = { r: 'b', t: d.reply, s: d.sources || [], n: d.source_titles || [], id: d.message_id || null,
-                        a: d.answered !== false };
+          var entry = {
+            r: 'b', t: d.reply, s: d.sources || [], n: d.source_titles || [], id: d.message_id || null,
+            a: d.answered !== false
+          };
           remember(entry);
           var row = addBot(entry, true);
           if (d.followups && d.followups.length) addFollowups(row, d.followups);
@@ -1164,14 +1192,16 @@
         hideToast();
       }
     };
-    toast(t('newChatDone'), 6000, { label: t('undo'), run: function () {
-      clearTimeout(timer);
-      pendingNew = null;
-      hideToast();
-      state.history = saved;
-      msgs.textContent = '';
-      restoreHistory();
-    } });
+    toast(t('newChatDone'), 6000, {
+      label: t('undo'), run: function () {
+        clearTimeout(timer);
+        pendingNew = null;
+        hideToast();
+        state.history = saved;
+        msgs.textContent = '';
+        restoreHistory();
+      }
+    });
   }
   $('brand').addEventListener('click', brandHome);
 
@@ -1248,25 +1278,68 @@
     act('wink');
   });
   $('shareApp').addEventListener('click', function () {
-    if (navigator.share) navigator.share({ title: 'ThunderBot', text: t('shareText'), url: PAGE_URL }).catch(function () {});
+    if (navigator.share) navigator.share({ title: 'ThunderBot', text: t('shareText'), url: PAGE_URL }).catch(function () { });
     else copyText(t('shareText') + ' ' + PAGE_URL);
   });
 
-  // "Add to home screen": Android/Chrome offer a prompt; iPhone needs instructions.
+  // ── "Add to home screen" ──────────────────────────────────────────────
+  // Chrome on Android (and on computers) offers its own install prompt
+  // (beforeinstallprompt). An iPhone never does, in any browser: there it's the
+  // browser's Share menu. So on a phone the button always does something: the
+  // prompt when there is one, else the steps for this phone and browser. It's
+  // hidden once ThunderBot runs from the home screen, and on a computer that
+  // offers no prompt.
+  var UA = navigator.userAgent;
+  var IOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);   // iPadOS says "Macintosh"
+  var ANDROID = /Android/.test(UA);
+  var IN_APP = /FBAN|FBAV|Instagram|Snapchat|TikTok|Line\//.test(UA);         // in-app browsers can't add to the home screen
+  var installed = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   var installEvent = null;
+  function installHow() {
+    if (IN_APP) return 'inApp';
+    if (!IOS) return 'android';
+    if (/CriOS/.test(UA)) return 'iosChrome';
+    return /FxiOS|EdgiOS|OPiOS|DuckDuckGo|YaBrowser/.test(UA) ? 'iosOther' : 'iosSafari';
+  }
+  function showInstall() {
+    $('install').hidden = installed || !(installEvent || IOS || ANDROID);
+  }
+  function renderInstallSteps() {
+    var box = $('installHint');
+    box.textContent = '';
+    box.appendChild(el('p', null, t('installNote')));
+    var list = el('ol');
+    t('installHow')[installHow()].forEach(function (step) { list.appendChild(el('li', null, step)); });
+    box.appendChild(list);
+  }
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
     installEvent = e;
-    $('install').hidden = false;
+    showInstall();
+  });
+  window.addEventListener('appinstalled', function () {
+    installed = true;
+    installEvent = null;
+    $('installHint').hidden = true;
+    showInstall();
   });
   $('install').addEventListener('click', function () {
-    if (!installEvent) return;
-    installEvent.prompt();
-    installEvent = null;
-    $('install').hidden = true;
+    if (installEvent) {
+      var prompt = installEvent;
+      installEvent = null;
+      prompt.prompt();
+      Promise.resolve(prompt.userChoice).then(function (choice) {
+        if (choice && choice.outcome === 'accepted') installed = true;
+        showInstall();
+      }, showInstall);
+      return;
+    }
+    var box = $('installHint');
+    if (box.hidden) renderInstallSteps();
+    box.hidden = !box.hidden;
+    if (!box.hidden) act('nod');
   });
-  var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
-  if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !standalone) $('installHint').hidden = false;
+  showInstall();
 
   // ── Keep the composer above the phone keyboard ──────────────────────────
   // When the keyboard opens, an iPhone doesn't make the page shorter: it
@@ -1307,8 +1380,8 @@
   restoreHistory();
   updateSend();
   if (hero && !state.history.length) setTimeout(function () { hero.play('wave'); }, 700);
-  // Local testing offline.
-  if (LOCAL) {
+  // A test copy: if the person check hasn't loaded in 4 seconds, carry on without it.
+  if (DEV) {
     setTimeout(function () {
       if (state.tsReady) return;
       state.tsReady = 'failed';

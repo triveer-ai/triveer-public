@@ -8,9 +8,9 @@
     <title>ThunderBot · Great Hearts Anthem helper</title>
     <meta name="description" content="ThunderBot is built just for Great Hearts Anthem: ask it anything about Anthem, from carline and the calendar to dress code, lunch and AP exams, day or night. Powered by TriVeer.AI; an independent helper, not an official Great Hearts channel.">
     <link rel="canonical" href="https://triveer.ai/thunderbot/">
-    <link rel="manifest" href="manifest.webmanifest">
-    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
-    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+    <link rel="manifest" href="manifest.webmanifest?v=2">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=2">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2">
     <meta name="theme-color" content="#0D1433" media="(prefers-color-scheme: dark)">
     <meta name="theme-color" content="#EEF2FB" media="(prefers-color-scheme: light)">
     <meta name="mobile-web-app-capable" content="yes">
@@ -21,11 +21,11 @@
     <meta property="og:description" content="Built just for Great Hearts Anthem: carline, calendar, dress code, lunch, AP exams and more, day or night.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://triveer.ai/thunderbot/">
-    <meta property="og:image" content="https://triveer.ai/thunderbot/assets/og-1200x630.jpg">
+    <meta property="og:image" content="https://triveer.ai/thunderbot/assets/og-1200x630.jpg?v=2">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:image" content="https://triveer.ai/thunderbot/assets/og-1200x630.jpg">
+    <meta name="twitter:image" content="https://triveer.ai/thunderbot/assets/og-1200x630.jpg?v=2">
     <link rel="preconnect" href="https://challenges.cloudflare.com">
     <link rel="preconnect" href="https://gha-app-879893788948.us-central1.run.app" crossorigin>
     <link rel="preload" href="../assets/fonts/spacegrotesk-var-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -132,6 +132,8 @@
         }
 
         *, *::before, *::after { box-sizing: border-box; }
+        /* Hidden means hidden, even for elements whose class sets a display (the menu's buttons). */
+        [hidden] { display: none !important; }
         /* The page itself never scrolls (only the chat inside it does): on an
            iPhone a scrollable page lets the keyboard push the box you type in
            out of view. */
@@ -362,6 +364,9 @@
         .sheet h3 { margin: 0 0 8px; font-size: 0.85rem; color: var(--muted); font-weight: 600; }
         .sheet p { margin: 0; color: var(--muted); font-size: 0.92rem; }
         .row { display: flex; flex-wrap: wrap; gap: 8px; }
+        .install-steps { display: grid; gap: 8px; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); }
+        .sheet .install-steps p { color: var(--text); font-weight: 600; }
+        .install-steps ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; color: var(--text); font-size: 0.92rem; line-height: 1.4; }
         .row .chip[aria-checked="true"] { background: var(--chip-on-bg); color: var(--chip-on-text); border-color: transparent; }
         .wide { width: 100%; justify-content: flex-start; padding: 0 16px; }
 
@@ -476,7 +481,7 @@
                 <button class="icon-btn" id="shareApp" type="button"></button>
                 <button class="icon-btn" id="install" type="button" hidden></button>
             </div>
-            <p id="installHint" hidden></p>
+            <div id="installHint" class="install-steps" role="note" hidden></div>
             <div>
                 <h3 id="aboutTitle">About ThunderBot</h3>
                 <p id="aboutText"></p>
@@ -488,8 +493,8 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    <script src="thunder3d.js?v=2026-12-01-4" defer></script>
-    <script src="app.js?v=2026-12-01-4" defer></script>
+    <script src="thunder3d.js?v=2026-12-01-6" defer></script>
+    <script src="app.js?v=2026-12-01-6" defer></script>
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad" defer></script>
 </body>
 </html>

@@ -801,7 +801,7 @@
             height: auto;
             border-radius: 28px;
             border: 4px solid var(--bg2);
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255,255,255,0.08);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.08);
             transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
             flex-shrink: 0;
             cursor: pointer;
@@ -1795,13 +1795,13 @@
             color: var(--brand-light);
         }
 
-        .marquee-track > .testimonial {
+        .marquee-track>.testimonial {
             width: 340px;
             white-space: normal;
         }
 
         @media (max-width: 800px) {
-            .marquee-track > .testimonial {
+            .marquee-track>.testimonial {
                 width: 280px;
             }
         }
@@ -2182,9 +2182,34 @@
                 padding: 24px 20px;
             }
         }
-            .skip-to-main { position: absolute; top: -100px; left: 8px; background: #000; color: #fff; padding: 10px 16px; border-radius: 6px; z-index: 9999; text-decoration: none; font-weight: 600; }
-        .skip-to-main:focus { top: 8px; outline: 2px solid #fff; }
-            a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, [role="button"]:focus-visible { outline: 3px solid #6C5CE7; outline-offset: 2px; border-radius: 4px; }
+
+        .skip-to-main {
+            position: absolute;
+            top: -100px;
+            left: 8px;
+            background: #000;
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 6px;
+            z-index: 9999;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .skip-to-main:focus {
+            top: 8px;
+            outline: 2px solid #fff;
+        }
+
+        a:focus-visible,
+        button:focus-visible,
+        input:focus-visible,
+        textarea:focus-visible,
+        [role="button"]:focus-visible {
+            outline: 3px solid #6C5CE7;
+            outline-offset: 2px;
+            border-radius: 4px;
+        }
     </style>
 </head>
 
@@ -2220,7 +2245,8 @@
         <a href="#testimonials" class="nmm-link">Reviews</a>
         <a href="#pro" class="nmm-link">Pro</a>
         <a href="#faq" class="nmm-link">FAQ</a>
-        <a href="../kaid/" class="nmm-link" style="color: var(--accent-teal); font-weight: 700;">🥋 KAID — Kids AI Dojo</a>
+        <a href="../kaid/" class="nmm-link" style="color: var(--accent-teal); font-weight: 700;">🥋 KAID — Kids AI
+            Dojo</a>
         <a href="#waitlist" class="nmm-link" style="color: var(--brand-light); font-weight: 700;">Join Waitlist</a>
     </div>
 
@@ -2230,7 +2256,8 @@
             <img src="assets/thinqr-logo-200.png" alt="ThinQr — bite-sized critical thinking app for iOS"
                 class="hero-logo" width="100" height="100">
             <h1 class="hero-title">Think Sharper<br><span class="grad-purple">in 90 Seconds</span></h1>
-            <p class="hero-sub">Discover your ThinQr Mind Type, conquer cognitive biases, and master logic, decision-making,
+            <p class="hero-sub">Discover your ThinQr Mind Type, conquer cognitive biases, and master logic,
+                decision-making,
                 and creative problem-solving through bite-sized interactive lessons. The ultimate cognitive edge in the
                 AI era.</p>
             <div class="hero-stats">
@@ -2902,7 +2929,8 @@
                 <div class="step-card">
                     <div class="step-num">1</div>
                     <h4>Find Your WHO</h4>
-                    <p>Take the 5-minute ThinQr Mind Type Assessment. Get your 4-letter thinking style — plus a growth plan
+                    <p>Take the 5-minute ThinQr Mind Type Assessment. Get your 4-letter thinking style — plus a growth
+                        plan
                         that maps your weakest domains to the trails that fix them.</p>
                 </div>
                 <div class="step-card">
@@ -2927,7 +2955,8 @@
                 <div class="step-card">
                     <div class="step-num">1</div>
                     <h4>Find Your WHO</h4>
-                    <p>Take the 5-minute ThinQr Mind Type Assessment. Get your 4-letter thinking style — plus a growth plan
+                    <p>Take the 5-minute ThinQr Mind Type Assessment. Get your 4-letter thinking style — plus a growth
+                        plan
                         that maps your weakest domains to the trails that fix them.</p>
                 </div>
                 <div class="step-card">
@@ -3211,7 +3240,12 @@
         <div class="container text-center">
             <span class="label reveal">WHO — ThinQr Mind Type</span>
             <h2 class="section-title reveal">Discover <span class="grad-purple">WHO You Are</span> as a Thinker</h2>
-            <p class="section-sub reveal">Personality typologies like MBTI map how you <em>interact</em> with the world. <strong>ThinQr Mind Type maps how you <em>reason through</em> it.</strong> A 4-letter cognitive archetype across our own 4 axes (Approach &middot; Stance &middot; Lens &middot; Scope), a 0&ndash;100 ThinQr Score across 8 reasoning domains (Logic, Biases, Evidence, Arguments, Decisions, Creativity, Problem-Solving, Meta-Cognition), and a personalized growth plan that routes you to the exact trails to level up your weakest skills.</p>
+            <p class="section-sub reveal">Personality tests map how you <em>interact</em> with the world.
+                <strong>ThinQr Mind Type maps how you <em>reason through</em> it.</strong> A 4-letter cognitive
+                archetype across our own 4 axes (Approach &middot; Stance &middot; Lens &middot; Scope), a 0&ndash;100
+                ThinQr Score across 8 reasoning domains (Logic, Biases, Evidence, Arguments, Decisions, Creativity,
+                Problem-Solving, Meta-Cognition), and a personalized growth plan that routes you to the exact trails to
+                level up your weakest skills.</p>
 
             <!-- Try the web preview CTA -->
             <div class="reveal" style="margin-bottom: 36px;">
@@ -3610,7 +3644,8 @@
     </section>
 
     <!-- ======= APP SHOWCASE ======= -->
-    <section id="showcase" style="padding: 96px 0; overflow: hidden; background: var(--bg2); border-top: 1px solid rgba(255,255,255,0.05);">
+    <section id="showcase"
+        style="padding: 96px 0; overflow: hidden; background: var(--bg2); border-top: 1px solid rgba(255,255,255,0.05);">
         <div class="container text-center" style="margin-bottom: 40px;">
             <span class="label reveal">The App</span>
             <h2 class="section-title reveal">Designed for <span class="grad-teal">Deep Focus</span></h2>
@@ -3620,53 +3655,77 @@
             <div class="showcase-marquee-track">
                 <!-- Set 1 -->
                 <div class="showcase-item">
-                    <img src="assets/screenshots/1.png" alt="Homepage" class="showcase-img" decoding="async" fetchpriority="high">
-                    <div class="showcase-meta"><span class="showcase-num">01</span><span class="showcase-title">Homepage</span></div>
+                    <img src="assets/screenshots/1.png" alt="Homepage" class="showcase-img" decoding="async"
+                        fetchpriority="high">
+                    <div class="showcase-meta"><span class="showcase-num">01</span><span
+                            class="showcase-title">Homepage</span></div>
                 </div>
                 <div class="showcase-item">
-                    <img src="assets/screenshots/2.png" alt="Cognitive Tools" class="showcase-img" loading="lazy" decoding="async">
-                    <div class="showcase-meta"><span class="showcase-num">02</span><span class="showcase-title">Cognitive Tools</span></div>
+                    <img src="assets/screenshots/2.png" alt="Cognitive Tools" class="showcase-img" loading="lazy"
+                        decoding="async">
+                    <div class="showcase-meta"><span class="showcase-num">02</span><span
+                            class="showcase-title">Cognitive Tools</span></div>
                 </div>
                 <div class="showcase-item">
-                    <img src="assets/screenshots/3.png" alt="Trail Map" class="showcase-img" loading="lazy" decoding="async">
-                    <div class="showcase-meta"><span class="showcase-num">03</span><span class="showcase-title">Trail Map</span></div>
+                    <img src="assets/screenshots/3.png" alt="Trail Map" class="showcase-img" loading="lazy"
+                        decoding="async">
+                    <div class="showcase-meta"><span class="showcase-num">03</span><span class="showcase-title">Trail
+                            Map</span></div>
                 </div>
                 <div class="showcase-item">
-                    <img src="assets/screenshots/4.png" alt="Progress" class="showcase-img" loading="lazy" decoding="async">
-                    <div class="showcase-meta"><span class="showcase-num">04</span><span class="showcase-title">Progress</span></div>
+                    <img src="assets/screenshots/4.png" alt="Progress" class="showcase-img" loading="lazy"
+                        decoding="async">
+                    <div class="showcase-meta"><span class="showcase-num">04</span><span
+                            class="showcase-title">Progress</span></div>
                 </div>
                 <div class="showcase-item">
-                    <img src="assets/screenshots/5.png" alt="Progress" class="showcase-img" loading="lazy" decoding="async">
-                    <div class="showcase-meta"><span class="showcase-num">05</span><span class="showcase-title">Progress</span></div>
+                    <img src="assets/screenshots/5.png" alt="Progress" class="showcase-img" loading="lazy"
+                        decoding="async">
+                    <div class="showcase-meta"><span class="showcase-num">05</span><span
+                            class="showcase-title">Progress</span></div>
                 </div>
                 <div class="showcase-item">
-                    <img src="assets/screenshots/11.png" alt="Cognitive Toolkit" class="showcase-img" loading="lazy" decoding="async">
-                    <div class="showcase-meta"><span class="showcase-num">06</span><span class="showcase-title">Cognitive Toolkit</span></div>
+                    <img src="assets/screenshots/11.png" alt="Cognitive Toolkit" class="showcase-img" loading="lazy"
+                        decoding="async">
+                    <div class="showcase-meta"><span class="showcase-num">06</span><span
+                            class="showcase-title">Cognitive Toolkit</span></div>
                 </div>
                 <!-- Duplicate Set for Seamless Loop -->
                 <div class="showcase-item">
-                    <img src="assets/screenshots/1.png" alt="Homepage" class="showcase-img" loading="lazy" decoding="async">
-                    <div class="showcase-meta"><span class="showcase-num">01</span><span class="showcase-title">Homepage</span></div>
+                    <img src="assets/screenshots/1.png" alt="Homepage" class="showcase-img" loading="lazy"
+                        decoding="async">
+                    <div class="showcase-meta"><span class="showcase-num">01</span><span
+                            class="showcase-title">Homepage</span></div>
                 </div>
                 <div class="showcase-item">
-                    <img src="assets/screenshots/2.png" alt="Cognitive Tools" class="showcase-img" loading="lazy" decoding="async">
-                    <div class="showcase-meta"><span class="showcase-num">02</span><span class="showcase-title">Cognitive Tools</span></div>
+                    <img src="assets/screenshots/2.png" alt="Cognitive Tools" class="showcase-img" loading="lazy"
+                        decoding="async">
+                    <div class="showcase-meta"><span class="showcase-num">02</span><span
+                            class="showcase-title">Cognitive Tools</span></div>
                 </div>
                 <div class="showcase-item">
-                    <img src="assets/screenshots/3.png" alt="Trail Map" class="showcase-img" loading="lazy" decoding="async">
-                    <div class="showcase-meta"><span class="showcase-num">03</span><span class="showcase-title">Trail Map</span></div>
+                    <img src="assets/screenshots/3.png" alt="Trail Map" class="showcase-img" loading="lazy"
+                        decoding="async">
+                    <div class="showcase-meta"><span class="showcase-num">03</span><span class="showcase-title">Trail
+                            Map</span></div>
                 </div>
                 <div class="showcase-item">
-                    <img src="assets/screenshots/4.png" alt="Progress" class="showcase-img" loading="lazy" decoding="async">
-                    <div class="showcase-meta"><span class="showcase-num">04</span><span class="showcase-title">Progress</span></div>
+                    <img src="assets/screenshots/4.png" alt="Progress" class="showcase-img" loading="lazy"
+                        decoding="async">
+                    <div class="showcase-meta"><span class="showcase-num">04</span><span
+                            class="showcase-title">Progress</span></div>
                 </div>
                 <div class="showcase-item">
-                    <img src="assets/screenshots/5.png" alt="Progress" class="showcase-img" loading="lazy" decoding="async">
-                    <div class="showcase-meta"><span class="showcase-num">05</span><span class="showcase-title">Progress</span></div>
+                    <img src="assets/screenshots/5.png" alt="Progress" class="showcase-img" loading="lazy"
+                        decoding="async">
+                    <div class="showcase-meta"><span class="showcase-num">05</span><span
+                            class="showcase-title">Progress</span></div>
                 </div>
                 <div class="showcase-item">
-                    <img src="assets/screenshots/11.png" alt="Cognitive Toolkit" class="showcase-img" loading="lazy" decoding="async">
-                    <div class="showcase-meta"><span class="showcase-num">06</span><span class="showcase-title">Cognitive Toolkit</span></div>
+                    <img src="assets/screenshots/11.png" alt="Cognitive Toolkit" class="showcase-img" loading="lazy"
+                        decoding="async">
+                    <div class="showcase-meta"><span class="showcase-num">06</span><span
+                            class="showcase-title">Cognitive Toolkit</span></div>
                 </div>
             </div>
         </div>
@@ -3677,7 +3736,9 @@
         <div class="container text-center">
             <span class="label reveal">ThinQr Pro</span>
             <h2 class="section-title reveal">Unlock the Full <span class="grad-purple">Brain Upgrade</span></h2>
-            <p class="section-sub reveal">Free download. 30%+ of all content unlocked — no signup, no card. For less than a single Duolingo monthly bill, unlock the rest of ThinQr with a one-time purchase — no subscription, no renewal, no surprise charges.</p>
+            <p class="section-sub reveal">Free download. 30%+ of all content unlocked — no signup, no card. For less
+                than a single Duolingo monthly bill, unlock the rest of ThinQr with a one-time purchase — no
+                subscription, no renewal, no surprise charges.</p>
             <div class="upgrade-narrative reveal">
                 <strong>Free</strong> takes you through Detective Mode — the bias-spotting and source-evaluation
                 foundation. <strong>Pro</strong> unlocks the Decision Lab, Fight: Biases, and the Master Thinker
@@ -3688,7 +3749,8 @@
                 <div class="plan">
                     <h3>Free</h3>
                     <div class="price" style="color: var(--accent-green);">$0<small> no card required</small></div>
-                    <p class="plan-tagline" style="color: var(--accent-green);">Free download · 30%+ of all content unlocked</p>
+                    <p class="plan-tagline" style="color: var(--accent-green);">Free download · 30%+ of all content
+                        unlocked</p>
                     <ul>
                         <li>Trails 1–3 (16 bites, 116 cards) + 5 teaser bites from Pro</li>
                         <li>Full ThinQr Mind Type Assessment + ThinQr Score</li>
@@ -3705,7 +3767,8 @@
                 <div class="plan featured">
                     <h3 style="color: var(--brand-light);">ThinQr Pro</h3>
                     <div class="price" style="color: var(--brand-light);">$6.99<small> one-time</small></div>
-                    <p class="plan-tagline" style="color: var(--brand-light);">One purchase · Yours for life · 100% of content unlocked</p>
+                    <p class="plan-tagline" style="color: var(--brand-light);">One purchase · Yours for life · 100% of
+                        content unlocked</p>
                     <ul>
                         <li><strong>Everything in Free — plus:</strong></li>
                         <li><strong>All 10 trails</strong> — 52 bites, 377 cards (3X more content)</li>
@@ -3719,7 +3782,8 @@
                 </div>
             </div>
             <div class="reveal" style="margin-top: 36px;">
-                <a href="#waitlist" class="btn btn-primary" style="font-size: 1.05rem; padding: 14px 32px;">🧠 Join Waitlist to Think Sharper</a>
+                <a href="#waitlist" class="btn btn-primary" style="font-size: 1.05rem; padding: 14px 32px;">🧠 Join
+                    Waitlist to Think Sharper</a>
             </div>
         </div>
     </section>
@@ -3806,12 +3870,15 @@
         <div class="container text-center">
             <span class="label reveal">Use Cases</span>
             <h2 class="section-title reveal">Representative <span class="grad-purple">Use Cases</span></h2>
-            <p class="section-sub reveal">Illustrative scenarios showing how each ThinQr feature shows up in everyday work and learning. Initials and ThinQr Mind Type tags are used for representative personas. Individual experiences vary.</p>
+            <p class="section-sub reveal">Illustrative scenarios showing how each ThinQr feature shows up in everyday
+                work and learning. Initials and ThinQr Mind Type tags are used for representative personas. Individual
+                experiences vary.</p>
         </div>
         <div class="marquee-wrapper reveal" style="margin-top: 48px;">
             <div class="marquee-track">
                 <div class="testimonial">
-                    <p>I caught myself anchoring in three different meetings the week after Trail 7. The lessons stick because the cards force you to actually do the thinking.</p>
+                    <p>I caught myself anchoring in three different meetings the week after Trail 7. The lessons stick
+                        because the cards force you to actually do the thinking.</p>
                     <div class="testimonial-author">
                         <div class="testimonial-avatar">MK</div>
                         <div class="testimonial-meta">
@@ -3821,7 +3888,9 @@
                     </div>
                 </div>
                 <div class="testimonial">
-                    <p>The ThinQr Mind Type assessment showed me exactly how I think — and where I don't. It flagged two blind spots I'd never named, then pointed me at the trails that target them. First time a quiz gave me a real plan.</p>
+                    <p>The ThinQr Mind Type assessment showed me exactly how I think — and where I don't. It flagged two
+                        blind spots I'd never named, then pointed me at the trails that target them. First time a quiz
+                        gave me a real plan.</p>
                     <div class="testimonial-author">
                         <div class="testimonial-avatar">JS</div>
                         <div class="testimonial-meta">
@@ -3831,7 +3900,8 @@
                     </div>
                 </div>
                 <div class="testimonial">
-                    <p>The Fact Cards are perfect Instagram-story content. Each one busts a myth in 30 seconds. My streak is at 23 days because I want the next one.</p>
+                    <p>The Fact Cards are perfect Instagram-story content. Each one busts a myth in 30 seconds. My
+                        streak is at 23 days because I want the next one.</p>
                     <div class="testimonial-author">
                         <div class="testimonial-avatar">AT</div>
                         <div class="testimonial-meta">
@@ -3841,7 +3911,8 @@
                     </div>
                 </div>
                 <div class="testimonial">
-                    <p>Trail 3 on Cognitive Biases changed how I run standups. The 90-second bites mean I actually finish a lesson during my coffee break — no excuse to skip a day.</p>
+                    <p>Trail 3 on Cognitive Biases changed how I run standups. The 90-second bites mean I actually
+                        finish a lesson during my coffee break — no excuse to skip a day.</p>
                     <div class="testimonial-author">
                         <div class="testimonial-avatar">RP</div>
                         <div class="testimonial-meta">
@@ -3851,7 +3922,8 @@
                     </div>
                 </div>
                 <div class="testimonial">
-                    <p>Think Squad turned learning into a group sport. Five of us run a weekly XP battle — nobody wants to be last, so everyone shows up. Best accountability hack I've used.</p>
+                    <p>Think Squad turned learning into a group sport. Five of us run a weekly XP battle — nobody wants
+                        to be last, so everyone shows up. Best accountability hack I've used.</p>
                     <div class="testimonial-author">
                         <div class="testimonial-avatar">DH</div>
                         <div class="testimonial-meta">
@@ -3861,7 +3933,8 @@
                     </div>
                 </div>
                 <div class="testimonial">
-                    <p>The Frameworks reference guide is now my go-to before any 1:1. SCQA, MECE, OODA — pulled up in two taps. The 8 guides are worth the install on their own.</p>
+                    <p>The Frameworks reference guide is now my go-to before any 1:1. SCQA, MECE, OODA — pulled up in
+                        two taps. The 8 guides are worth the install on their own.</p>
                     <div class="testimonial-author">
                         <div class="testimonial-avatar">LM</div>
                         <div class="testimonial-meta">
@@ -3871,7 +3944,8 @@
                     </div>
                 </div>
                 <div class="testimonial">
-                    <p>The quizzes after each card feel small but they lock concepts in. I retook Trail 5 a month later and still nailed 9/10 — that's not luck, the spacing works.</p>
+                    <p>The quizzes after each card feel small but they lock concepts in. I retook Trail 5 a month later
+                        and still nailed 9/10 — that's not luck, the spacing works.</p>
                     <div class="testimonial-author">
                         <div class="testimonial-avatar">SR</div>
                         <div class="testimonial-meta">
@@ -3881,7 +3955,8 @@
                     </div>
                 </div>
                 <div class="testimonial">
-                    <p>The Decision Tools guide saved me from a bad hire. The pre-mortem template surfaced three failure modes I'd glossed over. Practical, not academic.</p>
+                    <p>The Decision Tools guide saved me from a bad hire. The pre-mortem template surfaced three failure
+                        modes I'd glossed over. Practical, not academic.</p>
                     <div class="testimonial-author">
                         <div class="testimonial-avatar">PV</div>
                         <div class="testimonial-meta">
@@ -3891,7 +3966,8 @@
                     </div>
                 </div>
                 <div class="testimonial">
-                    <p>Roleplay cards make ethics feel real. You pick a dialogue branch, watch it play out, then reflect — beats reading a case study by a mile.</p>
+                    <p>Roleplay cards make ethics feel real. You pick a dialogue branch, watch it play out, then reflect
+                        — beats reading a case study by a mile.</p>
                     <div class="testimonial-author">
                         <div class="testimonial-avatar">KW</div>
                         <div class="testimonial-meta">
@@ -3901,7 +3977,8 @@
                     </div>
                 </div>
                 <div class="testimonial">
-                    <p>10 trails, 377 cards — sounds heavy, never feels heavy. Each session ends before I want it to, and I can feel my reasoning getting sharper week over week.</p>
+                    <p>10 trails, 377 cards — sounds heavy, never feels heavy. Each session ends before I want it to,
+                        and I can feel my reasoning getting sharper week over week.</p>
                     <div class="testimonial-author">
                         <div class="testimonial-avatar">AY</div>
                         <div class="testimonial-meta">
@@ -3911,7 +3988,8 @@
                     </div>
                 </div>
                 <div class="testimonial">
-                    <p>The Fallacy guide is gold. I spotted a strawman in a board memo within 24 hours of reading Trail 4. Once you see them, you can't unsee them.</p>
+                    <p>The Fallacy guide is gold. I spotted a strawman in a board memo within 24 hours of reading Trail
+                        4. Once you see them, you can't unsee them.</p>
                     <div class="testimonial-author">
                         <div class="testimonial-avatar">TC</div>
                         <div class="testimonial-meta">
@@ -3921,7 +3999,8 @@
                     </div>
                 </div>
                 <div class="testimonial">
-                    <p>Reflection cards feel like a private journal that actually teaches you something. My diary is now my best record of how my thinking has changed.</p>
+                    <p>Reflection cards feel like a private journal that actually teaches you something. My diary is now
+                        my best record of how my thinking has changed.</p>
                     <div class="testimonial-author">
                         <div class="testimonial-avatar">EN</div>
                         <div class="testimonial-meta">
@@ -3932,7 +4011,8 @@
                 </div>
                 <!-- Duplicate for infinite marquee -->
                 <div class="testimonial">
-                    <p>I caught myself anchoring in three different meetings the week after Trail 7. The lessons stick because the cards force you to actually do the thinking.</p>
+                    <p>I caught myself anchoring in three different meetings the week after Trail 7. The lessons stick
+                        because the cards force you to actually do the thinking.</p>
                     <div class="testimonial-author">
                         <div class="testimonial-avatar">MK</div>
                         <div class="testimonial-meta">
@@ -3942,7 +4022,9 @@
                     </div>
                 </div>
                 <div class="testimonial">
-                    <p>The ThinQr Mind Type assessment showed me exactly how I think — and where I don't. It flagged two blind spots I'd never named, then pointed me at the trails that target them. First time a quiz gave me a real plan.</p>
+                    <p>The ThinQr Mind Type assessment showed me exactly how I think — and where I don't. It flagged two
+                        blind spots I'd never named, then pointed me at the trails that target them. First time a quiz
+                        gave me a real plan.</p>
                     <div class="testimonial-author">
                         <div class="testimonial-avatar">JS</div>
                         <div class="testimonial-meta">
@@ -3952,7 +4034,8 @@
                     </div>
                 </div>
                 <div class="testimonial">
-                    <p>The Fact Cards are perfect Instagram-story content. Each one busts a myth in 30 seconds. My streak is at 23 days because I want the next one.</p>
+                    <p>The Fact Cards are perfect Instagram-story content. Each one busts a myth in 30 seconds. My
+                        streak is at 23 days because I want the next one.</p>
                     <div class="testimonial-author">
                         <div class="testimonial-avatar">AT</div>
                         <div class="testimonial-meta">
@@ -3962,7 +4045,8 @@
                     </div>
                 </div>
                 <div class="testimonial">
-                    <p>Trail 3 on Cognitive Biases changed how I run standups. The 90-second bites mean I actually finish a lesson during my coffee break — no excuse to skip a day.</p>
+                    <p>Trail 3 on Cognitive Biases changed how I run standups. The 90-second bites mean I actually
+                        finish a lesson during my coffee break — no excuse to skip a day.</p>
                     <div class="testimonial-author">
                         <div class="testimonial-avatar">RP</div>
                         <div class="testimonial-meta">
@@ -3972,7 +4056,8 @@
                     </div>
                 </div>
                 <div class="testimonial">
-                    <p>Think Squad turned learning into a group sport. Five of us run a weekly XP battle — nobody wants to be last, so everyone shows up. Best accountability hack I've used.</p>
+                    <p>Think Squad turned learning into a group sport. Five of us run a weekly XP battle — nobody wants
+                        to be last, so everyone shows up. Best accountability hack I've used.</p>
                     <div class="testimonial-author">
                         <div class="testimonial-avatar">DH</div>
                         <div class="testimonial-meta">
@@ -3982,7 +4067,8 @@
                     </div>
                 </div>
                 <div class="testimonial">
-                    <p>The Frameworks reference guide is now my go-to before any 1:1. SCQA, MECE, OODA — pulled up in two taps. The 8 guides are worth the install on their own.</p>
+                    <p>The Frameworks reference guide is now my go-to before any 1:1. SCQA, MECE, OODA — pulled up in
+                        two taps. The 8 guides are worth the install on their own.</p>
                     <div class="testimonial-author">
                         <div class="testimonial-avatar">LM</div>
                         <div class="testimonial-meta">
@@ -3992,7 +4078,8 @@
                     </div>
                 </div>
                 <div class="testimonial">
-                    <p>The quizzes after each card feel small but they lock concepts in. I retook Trail 5 a month later and still nailed 9/10 — that's not luck, the spacing works.</p>
+                    <p>The quizzes after each card feel small but they lock concepts in. I retook Trail 5 a month later
+                        and still nailed 9/10 — that's not luck, the spacing works.</p>
                     <div class="testimonial-author">
                         <div class="testimonial-avatar">SR</div>
                         <div class="testimonial-meta">
@@ -4002,7 +4089,8 @@
                     </div>
                 </div>
                 <div class="testimonial">
-                    <p>The Decision Tools guide saved me from a bad hire. The pre-mortem template surfaced three failure modes I'd glossed over. Practical, not academic.</p>
+                    <p>The Decision Tools guide saved me from a bad hire. The pre-mortem template surfaced three failure
+                        modes I'd glossed over. Practical, not academic.</p>
                     <div class="testimonial-author">
                         <div class="testimonial-avatar">PV</div>
                         <div class="testimonial-meta">
@@ -4012,7 +4100,8 @@
                     </div>
                 </div>
                 <div class="testimonial">
-                    <p>Roleplay cards make ethics feel real. You pick a dialogue branch, watch it play out, then reflect — beats reading a case study by a mile.</p>
+                    <p>Roleplay cards make ethics feel real. You pick a dialogue branch, watch it play out, then reflect
+                        — beats reading a case study by a mile.</p>
                     <div class="testimonial-author">
                         <div class="testimonial-avatar">KW</div>
                         <div class="testimonial-meta">
@@ -4022,7 +4111,8 @@
                     </div>
                 </div>
                 <div class="testimonial">
-                    <p>10 trails, 377 cards — sounds heavy, never feels heavy. Each session ends before I want it to, and I can feel my reasoning getting sharper week over week.</p>
+                    <p>10 trails, 377 cards — sounds heavy, never feels heavy. Each session ends before I want it to,
+                        and I can feel my reasoning getting sharper week over week.</p>
                     <div class="testimonial-author">
                         <div class="testimonial-avatar">AY</div>
                         <div class="testimonial-meta">
@@ -4032,7 +4122,8 @@
                     </div>
                 </div>
                 <div class="testimonial">
-                    <p>The Fallacy guide is gold. I spotted a strawman in a board memo within 24 hours of reading Trail 4. Once you see them, you can't unsee them.</p>
+                    <p>The Fallacy guide is gold. I spotted a strawman in a board memo within 24 hours of reading Trail
+                        4. Once you see them, you can't unsee them.</p>
                     <div class="testimonial-author">
                         <div class="testimonial-avatar">TC</div>
                         <div class="testimonial-meta">
@@ -4042,7 +4133,8 @@
                     </div>
                 </div>
                 <div class="testimonial">
-                    <p>Reflection cards feel like a private journal that actually teaches you something. My diary is now my best record of how my thinking has changed.</p>
+                    <p>Reflection cards feel like a private journal that actually teaches you something. My diary is now
+                        my best record of how my thinking has changed.</p>
                     <div class="testimonial-author">
                         <div class="testimonial-avatar">EN</div>
                         <div class="testimonial-meta">
@@ -4139,7 +4231,12 @@
             </div>
             <p
                 style="font-size: 0.74rem; color: var(--dim); margin-top: 14px; max-width: 760px; margin-left: auto; margin-right: auto; line-height: 1.55;">
-                Comparison reflects TriVeer AI's good-faith review of each product's publicly available marketing copy, app-store listings, and curriculum descriptions as of May 2026. Annual list prices shown are for Brilliant Premium, Duolingo Super, Lumosity Premium, and Calm Premium. "Cognitive Skills Covered" is measured against ThinQr's 10-skill cognitive framework — competing apps may cover other skills outside that scope. Brand names, logos, and trademarks are the property of their respective owners; their inclusion is for nominative comparison only and does not imply endorsement.</p>
+                Comparison reflects TriVeer AI's good-faith review of each product's publicly available marketing copy,
+                app-store listings, and curriculum descriptions as of May 2026. Annual list prices shown are for
+                Brilliant Premium, Duolingo Super, Lumosity Premium, and Calm Premium. "Cognitive Skills Covered" is
+                measured against ThinQr's 10-skill cognitive framework — competing apps may cover other skills outside
+                that scope. Brand names, logos, and trademarks are the property of their respective owners; their
+                inclusion is for nominative comparison only and does not imply endorsement.</p>
         </div>
     </section>
 
@@ -4159,14 +4256,22 @@
                 </details>
                 <details class="faq-item">
                     <summary>Is ThinQr really free?</summary>
-                    <div class="faq-body">Yes. Trails 1–3 (16 bites, 116 cards), the full ThinQr Mind Type Assessment, the
+                    <div class="faq-body">Yes. Trails 1–3 (16 bites, 116 cards), the full ThinQr Mind Type Assessment,
+                        the
                         Thinking Journal, daily streaks, Think Squad, the home-screen widget, and iCloud backup are
-                        free with no card required. ThinQr Pro is a one-time $6.99 unlock for the remaining 7 trails — no
+                        free with no card required. ThinQr Pro is a one-time $6.99 unlock for the remaining 7 trails —
+                        no
                         subscription, no recurring charge.</div>
                 </details>
                 <details class="faq-item">
                     <summary>What is the ThinQr Mind Type Assessment?</summary>
-                    <div class="faq-body">ThinQr Mind Type is our independent cognitive-style framework — 4 axes (Approach, Stance, Lens, Scope) producing 16 archetypes, plus a 0–100 ThinQr Score across 8 reasoning domains. <strong>Different from personality typologies like MBTI:</strong> instead of mapping how you interact with the world, it maps how you reason through it (logic, bias awareness, evidence handling, decisions). And unlike a frozen label, your ThinQr Mind Type evolves as you train — retake monthly to track growth. Every result ships with a personalized growth plan that points to the exact trails to close your gaps.</div>
+                    <div class="faq-body">ThinQr Mind Type is our independent cognitive-style framework — 4 axes
+                        (Approach, Stance, Lens, Scope) producing 16 archetypes, plus a 0–100 ThinQr Score across 8
+                        reasoning domains. <strong>Different from a personality test:</strong> instead of
+                        mapping how you interact with the world, it maps how you reason through it (logic, bias
+                        awareness, evidence handling, decisions). And unlike a frozen label, your ThinQr Mind Type
+                        evolves as you train — retake monthly to track growth. Every result ships with a personalized
+                        growth plan that points to the exact trails to close your gaps.</div>
                 </details>
                 <details class="faq-item">
                     <summary>What happens if I lose my streak?</summary>
@@ -4184,13 +4289,17 @@
                 <details class="faq-item">
                     <summary>Can I share my ThinQr Mind Type or scores with friends?</summary>
                     <div class="faq-body">Yes — sharing is built into the core experience. ThinQr generates branded
-                        share cards for your ThinQr Mind Type, ThinQr Score, completed bites, streak milestones, badges earned,
+                        share cards for your ThinQr Mind Type, ThinQr Score, completed bites, streak milestones, badges
+                        earned,
                         the weekly Brain Snap, and quiz results. One tap sends them to iMessage, Instagram Stories,
                         Twitter, or anywhere else.</div>
                 </details>
                 <details class="faq-item">
                     <summary>Does ThinQr track me or sell my data?</summary>
-                    <div class="faq-body">No. We use no third-party analytics SDKs, no advertising identifiers, and no behavioral trackers. Most learning apps monetize your behavior data — we cannot, because we don't collect it. <a href="../privacy.html" style="color: var(--brand-light);">Read the full policy</a>.</div>
+                    <div class="faq-body">No. We use no third-party analytics SDKs, no advertising identifiers, and no
+                        behavioral trackers. Most learning apps monetize your behavior data — we cannot, because we
+                        don't collect it. <a href="../privacy.html" style="color: var(--brand-light);">Read the full
+                            policy</a>.</div>
                 </details>
                 <details class="faq-item">
                     <summary>Will there be an Android version?</summary>
@@ -4210,9 +4319,10 @@
             <p class="section-sub reveal">Drop your email and we'll let you know the moment ThinQr hits the App Store.
             </p>
             <form class="waitlist-form reveal" id="wl-form" novalidate>
-                <input type="text" name="website" id="wl-hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none">
-                <input type="email" class="waitlist-input" id="wl-email" placeholder="your@email.com" aria-label="Email address for ThinQr launch notification"
-                    autocomplete="email" required>
+                <input type="text" name="website" id="wl-hp" tabindex="-1" autocomplete="off" aria-hidden="true"
+                    style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none">
+                <input type="email" class="waitlist-input" id="wl-email" placeholder="your@email.com"
+                    aria-label="Email address for ThinQr launch notification" autocomplete="email" required>
                 <button type="submit" class="btn btn-primary" id="wl-btn">Notify Me</button>
             </form>
             <p class="waitlist-msg reveal" id="wl-msg" aria-live="polite"></p>
@@ -4325,7 +4435,9 @@
                 style="color: var(--brand-light); text-decoration: none; font-weight: 600;">TriVeer.AI</a>
         </div>
         <p class="footer-copy">&copy; 2026 TriVeer AI. All rights reserved.</p>
-        <p class="footer-copy" style="font-size: 0.72rem; color: var(--muted); max-width: 720px; margin: 12px auto 0; line-height: 1.5;">MBTI&reg; is a registered trademark of The Myers-Briggs Company. ThinQr is not affiliated with, endorsed by, or sponsored by The Myers-Briggs Company. References to MBTI on this page are comparative only. The ThinQr Mind Type framework is an independent cognitive-style model developed by TriVeer AI.</p>
+        <p class="footer-copy"
+            style="font-size: 0.72rem; color: var(--muted); max-width: 720px; margin: 12px auto 0; line-height: 1.5;">
+            The ThinQr Mind Type framework is an independent cognitive-style model developed by TriVeer AI.</p>
     </footer>
 
     <!-- ======= FEEDBACK MODAL ======= -->
@@ -4335,10 +4447,13 @@
             <h3>Feedback & Ideas</h3>
             <p>Have a great idea for a new trail, or spotted something that could be better? Let us know!</p>
             <form id="fb-form" novalidate>
-                <input type="text" name="website" id="fb-hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none">
-                <textarea id="fb-text" class="fb-textarea" placeholder="Tell us your idea..." required aria-label="Your feedback or idea"></textarea>
-                <input type="email" id="fb-email" class="waitlist-input" placeholder="Your email so we can follow up" aria-label="Your email for feedback follow-up"
-                    autocomplete="email" required style="margin-bottom: 24px; width: 100%;">
+                <input type="text" name="website" id="fb-hp" tabindex="-1" autocomplete="off" aria-hidden="true"
+                    style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none">
+                <textarea id="fb-text" class="fb-textarea" placeholder="Tell us your idea..." required
+                    aria-label="Your feedback or idea"></textarea>
+                <input type="email" id="fb-email" class="waitlist-input" placeholder="Your email so we can follow up"
+                    aria-label="Your email for feedback follow-up" autocomplete="email" required
+                    style="margin-bottom: 24px; width: 100%;">
                 <div style="display: flex; gap: 12px; width: 100%;">
                     <button type="submit" id="fb-btn" class="btn btn-primary"
                         style="flex: 1; justify-content: center; padding: 14px 20px;">Send Feedback</button>
@@ -4357,9 +4472,10 @@
             <h3>Report an Issue</h3>
             <p>Did something go wrong or look broken? Let us know so we can fix it.</p>
             <form id="issue-form" novalidate>
-                <input type="text" name="website" id="issue-hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none">
-                <textarea id="issue-text" class="fb-textarea" placeholder="How to reproduce the issue..." aria-label="Describe how to reproduce the issue"
-                    required></textarea>
+                <input type="text" name="website" id="issue-hp" tabindex="-1" autocomplete="off" aria-hidden="true"
+                    style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none">
+                <textarea id="issue-text" class="fb-textarea" placeholder="How to reproduce the issue..."
+                    aria-label="Describe how to reproduce the issue" required></textarea>
                 <input type="email" id="issue-email" class="waitlist-input"
                     placeholder="Your email (so we can follow up)" autocomplete="email" required
                     style="margin-bottom: 24px; width: 100%;">

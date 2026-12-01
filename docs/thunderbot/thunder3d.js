@@ -1,10 +1,8 @@
 /*!
- * Thunder 3D: ThunderBot's eagle mascot (triveer.ai/thunderbot), one 3D render cut into a puppet rig.
- * Same API as thunder.js, so app.js needs no change:
+ * Thunder: ThunderBot's eagle mascot (triveer.ai/thunderbot).
  *   ThunderMascot.create(el, { size: 'hero' | 'header' }) -> .setMood() .play() .talk() .poke() .destroy()
  *   ThunderMascot.avatar() -> markup for the small message avatars
- * Layers (back to front): tail, body, face (swapped), wings. Wings swing at the
- * shoulders and the tail at its base; only transform and opacity animate.
+ * Only transform and opacity animate.
  */
 (function (global) {
   'use strict';
@@ -79,7 +77,7 @@
         return i.decode ? i.decode().catch(function () {}) : Promise.resolve();
       })).then(function () { stage.classList.add('ready'); });
     }
-    // Like the old controller: no animation while the tab is hidden or Thunder is off screen.
+    // No animation while the tab is hidden or Thunder is off screen.
     this._onVis = function () { if (document.hidden) self.pause(); else if (!self._off) self.resume(); };
     document.addEventListener('visibilitychange', this._onVis);
     if ('IntersectionObserver' in global) {
