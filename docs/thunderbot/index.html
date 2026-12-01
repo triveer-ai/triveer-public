@@ -68,8 +68,6 @@
             --bar-bg: rgba(238, 242, 251, 0.84);
             --input-bg: #FFFFFF;
             --danger: #9A2F3F;
-            --thunder-line: #9AA3C4;
-            --thunder-shadow: rgba(33, 42, 97, 0.16);
             color-scheme: light;
         }
         @media (prefers-color-scheme: dark) {
@@ -100,8 +98,6 @@
                 --bar-bg: rgba(13, 20, 51, 0.8);
                 --input-bg: #141C4C;
                 --danger: #FF9AA8;
-                --thunder-line: #C3C9D9;
-                --thunder-shadow: rgba(3, 6, 25, 0.45);
                 color-scheme: dark;
             }
         }
@@ -132,8 +128,6 @@
             --bar-bg: rgba(13, 20, 51, 0.8);
             --input-bg: #141C4C;
             --danger: #FF9AA8;
-            --thunder-line: #C3C9D9;
-            --thunder-shadow: rgba(3, 6, 25, 0.45);
             color-scheme: dark;
         }
 
@@ -201,8 +195,6 @@
         .welcome > * { max-width: 100%; }
         .welcome[hidden] { display: none; }
         .hero { width: min(62vw, 250px); max-height: 34vh; aspect-ratio: 360 / 400; cursor: pointer; }
-        .hero .thunder { width: 100%; height: 100%; }
-        .hero .thunder-svg { height: 100%; width: auto; margin: 0 auto; }
         .welcome h1 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: clamp(1.9rem, 8vw, 2.7rem); letter-spacing: -0.03em; line-height: 1.05; text-wrap: balance; }
         .welcome p { margin: 0; color: var(--muted); max-width: 40ch; text-wrap: pretty; }
         .who { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
@@ -496,8 +488,8 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    <script src="thunder.js?v=2026-12-01-1" defer></script>
-    <script src="app.js?v=2026-12-01-1" defer></script>
+    <script src="thunder3d.js?v=2026-12-01-4" defer></script>
+    <script src="app.js?v=2026-12-01-4" defer></script>
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad" defer></script>
 </body>
 </html>

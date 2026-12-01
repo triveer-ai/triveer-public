@@ -23,7 +23,7 @@
   var MAX_LEN = 1000;
   var KEEP = 40;                    // messages remembered on this device
   var SCHOOL_HOST = 'anthem.greatheartsamerica.org';   // "Related pages" from here show no site name
-  var POP_EVERY = 1;                // Thunder pops out after every answer...
+  var POP_EVERY = 3;                // Thunder pops out at most once every 3 answers (answers 1, 4, 7…)...
   var POP_MS = 3500;                // ...for about 3 seconds, then flies back into the logo
   // The "I'm a…" choices, drawn as icons (the same on every phone, unlike emoji):
   // a graduation cap with a lightning-bolt tassel, a grown-up and a child with a
@@ -227,7 +227,8 @@
   function talkFor(ms) { thunders().forEach(function (x) { x.talk(ms); }); }
 
   // ── Thunder reacts to answers ───────────────────────────────────────────
-  // After an answer Thunder pops out of the logo at the top, bigger, shows how
+  // After an answer (at most once every POP_EVERY answers; the others get the
+  // reaction in the logo) Thunder pops out of the logo at the top, bigger, shows how
   // it went (a happy move picked by the answer's topic, or an apologetic shrug
   // when the school's pages didn't have it) for about POP_MS, then flies back.
   // He lands in empty space beside or below the answer; a phone rarely has
@@ -275,7 +276,7 @@
     var room = comp.top - bottom - 12;
     if (room >= h) return { x: col.right - w, y: bottom + 6 + (room - h) / 2, w: w, h: h };
     var pw = 104, ph = pw * 400 / 360;
-    return { x: bar.right - pw - 6, y: bar.top + 8, w: pw, h: ph };   // + 8: room for the shrug's "?" above his head
+    return { x: bar.right - pw - 6, y: bar.top + 8, w: pw, h: ph };   // + 8: a little room above his crest
   }
 
   function popOut(name, row) {
@@ -324,7 +325,7 @@
 
   function react(d, row) {
     var name = reactionFor(d);
-    // POP_EVERY 1: every answer may pop (with 3: answers 1, 4, 7…).
+    // POP_EVERY 3: a pop-out, two answers without, then the third may pop again (answers 1, 4, 7…).
     var mayPop = name !== 'caring' && sincePop >= POP_EVERY - 1 && !reduceMotion && !document.hidden && !keyboardOpen() && !endPop;
     if (!mayPop) {
       sincePop++;
