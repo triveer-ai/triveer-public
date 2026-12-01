@@ -138,7 +138,10 @@
         }
 
         *, *::before, *::after { box-sizing: border-box; }
-        html, body { height: 100%; }
+        /* The page itself never scrolls (only the chat inside it does): on an
+           iPhone a scrollable page lets the keyboard push the box you type in
+           out of view. */
+        html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
         body {
             margin: 0;
             background: var(--bg-glow), var(--bg);
@@ -155,8 +158,16 @@
         :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
         .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-        /* ── App shell: header / scrolling chat / composer ── */
-        .app { display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 1fr); height: var(--app-h, 100dvh); }
+        /* ── App shell: header / scrolling chat / composer ──
+           Pinned to the part of the screen you can see: with a phone keyboard
+           up, app.js sets its height to the space left above the keyboard
+           (--app-h) and moves it to where the browser has scrolled the view
+           (--app-top), so the box you type in stays right above the keyboard. */
+        .app {
+            position: fixed; top: 0; left: 0; right: 0;
+            display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 1fr);
+            height: var(--app-h, 100dvh); transform: translateY(var(--app-top, 0px));
+        }
         .bar {
             display: flex; align-items: center; gap: 10px;
             padding: calc(8px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px));
@@ -203,21 +214,35 @@
         }
         .seg button svg { width: 18px; height: 18px; flex: 0 0 auto; }
         .seg button[aria-checked="true"] { background: var(--chip-on-bg); color: var(--chip-on-text); }
-        .chips {
-            display: flex; gap: 8px; width: 100%; padding: 2px 2px 6px;
-            overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
-            mask-image: linear-gradient(90deg, #000 88%, transparent);
-        }
-        .chips::-webkit-scrollbar { display: none; }
+        /* Starter questions: the same dashed thought clouds as the suggested
+           questions under an answer, so they read as "tap me to ask". They wrap
+           into a group that fits the screen: nothing to scroll sideways. On a
+           phone, two to a row (a long one takes two lines); wider, they flow. */
+        .chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 560px; padding: 2px 0 6px; }
         .chip {
-            appearance: none; flex: 0 0 auto; scroll-snap-align: start; cursor: pointer;
+            appearance: none; cursor: pointer;
             border: 1px solid var(--chip-border); background: var(--chip-bg); color: var(--chip-text);
             border-radius: 999px; padding: 10px 15px; min-height: 44px; font-weight: 600; font-size: 0.93rem; text-align: left;
             transition: transform .12s ease;
         }
         .chip:active { transform: scale(0.96); }
+        .chips .chip {
+            display: flex; align-items: center; justify-content: center; text-align: center;
+            min-width: 0; min-height: 44px; padding: 6px 10px; overflow-wrap: anywhere; text-wrap: balance;
+            font: inherit; font-size: 0.84rem; font-weight: 600; line-height: 1.25;
+            color: var(--cloud-text); background: var(--cloud-bg); border: 1.5px dashed var(--cloud-border); border-radius: 20px;
+            transition: transform .12s ease, background-color .15s ease;
+            animation: rise .3s ease-out backwards;
+        }
+        .chips .chip:nth-child(2) { animation-delay: 40ms; }
+        .chips .chip:nth-child(3) { animation-delay: 80ms; }
+        .chips .chip:nth-child(4) { animation-delay: 120ms; }
+        .chips .chip:nth-child(5) { animation-delay: 160ms; }
+        .chips .chip:nth-child(6) { animation-delay: 200ms; }
+        .chips .chip:hover { background: var(--cloud-hover); }
         @media (min-width: 640px) {
-            .chips { flex-wrap: wrap; justify-content: center; overflow: visible; mask-image: none; }
+            .chips { display: flex; flex-wrap: wrap; justify-content: center; }
+            .chips .chip { font-size: 0.9rem; padding: 9px 15px; }
         }
 
         /* ── Messages ── */
@@ -271,7 +296,6 @@
             position: fixed; z-index: 6; width: 24px; height: 24px; line-height: 24px; text-align: center;
             font-size: 1.1rem; pointer-events: none; opacity: 0; will-change: transform, opacity;
         }
-        /* Suggested next questions under the newest answer: they wrap, never widen the page. */
         /* Suggested next questions: the visitor's possible next thoughts, so on
            their side (lined up with their bubbles, 38px = the face + gap), as
            dashed thought clouds with a trail of thought dots. Plain chips under
@@ -298,6 +322,7 @@
         }
         .notice .bubble { border-style: dashed; }
         .notice .retry { margin-top: 8px; }
+        .notice .code { display: block; margin-top: 6px; font-size: 0.72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
         .typing .bubble { display: flex; align-items: center; gap: 10px; color: var(--muted); }
         .dots { display: inline-flex; gap: 4px; }
         .dots i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: hop 1s infinite ease-in-out; }
@@ -362,12 +387,14 @@
            Thunder and tighter spacing keep the suggested questions in view. */
         @media (max-height: 760px) {
             .welcome { gap: 10px; padding-top: 10px; }
-            .hero { max-height: 23vh; }
+            .hero { max-height: 18vh; }
+            .chips .chip { min-height: 40px; padding-block: 4px; }
             .welcome h1 { font-size: clamp(1.6rem, 6.4vw, 2.2rem); }
             .welcome p { font-size: 0.95rem; line-height: 1.45; }
         }
         @media (max-height: 640px) {
-            .hero { max-height: 18vh; }
+            .welcome { gap: 8px; padding-top: 6px; }
+            .hero { max-height: 14vh; }
             .welcome p { font-size: 0.9rem; line-height: 1.4; }
         }
         @media (max-width: 400px) {
@@ -387,7 +414,7 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
-            .msg, .reveal, .next { animation: none; }
+            .msg, .reveal, .next, .chips .chip { animation: none; }
             .dots i { animation: none; opacity: .7; }
             .chip, .send { transition: none; }
         }
@@ -468,8 +495,8 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    <script src="thunder.js?v=2026-11-30-3" defer></script>
-    <script src="app.js?v=2026-11-30-3" defer></script>
+    <script src="thunder.js?v=2026-11-30-6" defer></script>
+    <script src="app.js?v=2026-11-30-6" defer></script>
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad" defer></script>
 </body>
 </html>

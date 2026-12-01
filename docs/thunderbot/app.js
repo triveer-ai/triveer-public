@@ -66,6 +66,8 @@
       rate: 'Whoa, speedrun! ⚡ Give me a few seconds, then try again.',
       network: "I couldn't reach my brain just now. Check your connection and try again.",
       busy: 'Lots of questions right now! ⚡ Try again in a moment.',
+      glitch: 'Oops, something went wrong on my side. Please try again.',
+      code: 'Code',
       verifyFail: "I couldn't confirm you're a person. Refresh the page and try again.",
       notReady: 'ThunderBot is still getting set up. Please check back soon.',
       recharging: '⚡ ThunderBot is recharging and will be back tomorrow. For anything urgent, call the front office at ' + OFFICE_PHONE + '.',
@@ -106,6 +108,8 @@
       rate: '¡Uy, qué rápido! ⚡ Espera unos segundos e inténtalo de nuevo.',
       network: 'No pude conectarme. Revisa tu conexión e inténtalo de nuevo.',
       busy: '¡Muchas preguntas ahora mismo! ⚡ Inténtalo de nuevo en un momento.',
+      glitch: 'Uy, algo salió mal de mi lado. Inténtalo de nuevo.',
+      code: 'Código',
       verifyFail: 'No pude confirmar que eres una persona. Recarga la página e inténtalo de nuevo.',
       notReady: 'ThunderBot se está preparando. Vuelve pronto.',
       recharging: '⚡ ThunderBot se está recargando y vuelve mañana. Si es urgente, llama a la oficina al ' + OFFICE_PHONE + '.',
@@ -146,6 +150,8 @@
       rate: '哇，太快啦！⚡ 请稍等几秒再试。',
       network: '暂时连接不上。请检查网络后再试。',
       busy: '现在提问的人太多啦！⚡ 请稍后再试。',
+      glitch: '哎呀，我这边出了点问题，请再试一次。',
+      code: '代码',
       verifyFail: '无法确认你是真人。请刷新页面后再试。',
       notReady: 'ThunderBot 正在准备中，请稍后再来。',
       recharging: '⚡ ThunderBot 正在充电，明天回来。如有急事，请致电学校前台：' + OFFICE_PHONE + '。',
@@ -413,7 +419,6 @@
       b.addEventListener('click', function () { send(q); });
       box.appendChild(b);
     });
-    box.scrollLeft = 0;
   }
 
   function collapseWelcome() {
@@ -684,11 +689,12 @@
     scrollDown(true);
   }
 
-  function addNotice(text, retryText, thunderAction) {
+  function addNotice(text, retryText, thunderAction, code) {
     var parts = botRow();
     parts.row.classList.add('notice');
     var bubble = el('div', 'bubble', text);
     parts.stack.appendChild(bubble);
+    if (code) bubble.appendChild(el('small', 'code', t('code') + ' ' + code));
     if (retryText) {
       var b = el('button', 'icon-btn retry', t('retry'));
       b.type = 'button';
@@ -839,9 +845,18 @@
     try { sessionStorage.removeItem('tb.pass'); } catch (e) { /* ignore */ }
   }
 
-  function post(path, body, token) {
+  // A request that gets no answer at all (the phone dropped it: a connection
+  // the network had quietly closed, a switch between Wi-Fi and cellular, the
+  // phone waking up) is tried once more, a moment later, on a fresh connection.
+  // Phones don't retry a POST by themselves, and the server never even saw
+  // these, so without the retry the visitor got "couldn't reach my brain"
+  // although everything was up. Not after our own 50-second limit: the server
+  // may still be working on that one. A failure that remains is labelled
+  // 'network' or 'timeout', so the message (and its code) says what happened.
+  function post(path, body, token, isRetry) {
     var ctrl = window.AbortController ? new AbortController() : null;
-    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 50000);
+    var timedOut = false;
+    var timer = setTimeout(function () { timedOut = true; if (ctrl) ctrl.abort(); }, 50000);
     var headers = { 'Content-Type': 'application/json' };
     if (token) headers.Authorization = 'Bearer ' + token;
     return fetch(API + path, {
@@ -852,9 +867,14 @@
         clearTimeout(timer);
         return { status: res.status, data: data || {}, retryAfter: parseInt(res.headers.get('Retry-After'), 10) || 0 };
       });
-    }, function (err) {
+    }, function () {
       clearTimeout(timer);
-      throw err;
+      if (!timedOut && !isRetry) {
+        return new Promise(function (r) { setTimeout(r, 700); }).then(function () { return post(path, body, token, true); });
+      }
+      var e = new Error(timedOut ? 'timeout' : 'network');
+      e.path = path;
+      throw e;
     });
   }
 
@@ -1006,10 +1026,21 @@
       .catch(function (e) {
         typing.remove();
         mood('idle');
+        // Each kind of failure gets its own message and a short code, so a
+        // report like "it said N2" tells us where it broke: N = no answer from
+        // the server (1 = getting a pass, 2 = the question), T = no answer within
+        // 50 seconds, S = the server refused a pass, P = a mistake on this page.
         var m = (e && e.message) || '';
+        var step = e && e.path === '/chat' ? '2' : '1';
         if (m === 'not-ready') addNotice(t('notReady'), null, 'oops');
-        else if (m.indexOf('verify') === 0) addNotice(t('verifyFail'), text, 'oops');
-        else addNotice(t('network'), text, 'oops');
+        else if (m.indexOf('verify') === 0) addNotice(t('verifyFail'), text, 'oops', 'V');
+        else if (m === 'network') addNotice(t('network'), text, 'oops', 'N' + step);
+        else if (m === 'timeout') addNotice(t('network'), text, 'oops', 'T' + step);
+        else if (m === 'session') addNotice(t('busy'), text, 'oops', 'S');
+        else {
+          if (window.console && console.error) console.error(e);
+          addNotice(t('glitch'), text, 'oops', 'P');
+        }
       })
       .then(function () {
         state.sending = false;
@@ -1188,16 +1219,37 @@
   if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !standalone) $('installHint').hidden = false;
 
   // ── Keep the composer above the phone keyboard ──────────────────────────
+  // When the keyboard opens, an iPhone doesn't make the page shorter: it
+  // scrolls the view down instead (visualViewport.offsetTop), and it fires
+  // "scroll" for that, not only "resize". So on both, the app takes the height
+  // you can still see and moves to where the view is now. Without the move,
+  // the box you type in sat above the visible part until a few letters in.
   var app = $('app');
+  var vv = window.visualViewport;
+  var fitQueued = false;
   function fit() {
-    if (!window.visualViewport) return;
-    app.style.setProperty('--app-h', window.visualViewport.height + 'px');
+    fitQueued = false;
+    if (!vv) return;
+    if (vv.scale > 1.01) return;   // zoomed in with two fingers: leave the layout alone
+    app.style.setProperty('--app-h', Math.round(vv.height) + 'px');
+    app.style.setProperty('--app-top', Math.max(0, Math.round(vv.offsetTop)) + 'px');
     if (document.activeElement === q) scrollDown(false);
   }
-  if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', fit);
+  function queueFit() {
+    if (fitQueued) return;
+    fitQueued = true;
+    requestAnimationFrame(fit);
+  }
+  if (vv) {
+    vv.addEventListener('resize', queueFit);
+    vv.addEventListener('scroll', queueFit);
     fit();
   }
+  // The keyboard slides in over about a third of a second, and some phones
+  // report the final size late: look again while it settles.
+  function refitWhileKeyboardMoves() { [0, 120, 300, 600].forEach(function (ms) { setTimeout(queueFit, ms); }); }
+  q.addEventListener('focus', refitWhileKeyboardMoves);
+  q.addEventListener('blur', refitWhileKeyboardMoves);
 
   // ── Start ───────────────────────────────────────────────────────────────
   applyTheme();
