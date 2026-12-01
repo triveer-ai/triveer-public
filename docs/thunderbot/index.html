@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+    <meta name="robots" content="noindex">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://gha-app-879893788948.us-central1.run.app https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; base-uri 'self'; form-action 'none'; object-src 'none'">
+    <title>ThunderBot · Great Hearts Anthem helper</title>
+    <meta name="description" content="ThunderBot is built just for Great Hearts Anthem: ask it anything about Anthem, from carline and the calendar to dress code, lunch and AP exams, day or night. Powered by TriVeer.AI; an independent helper, not an official Great Hearts channel.">
+    <link rel="canonical" href="https://triveer.ai/thunderbot/">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+    <meta name="theme-color" content="#0D1433" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#EEF2FB" media="(prefers-color-scheme: light)">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="ThunderBot">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta property="og:title" content="ThunderBot: ask anything about Great Hearts Anthem">
+    <meta property="og:description" content="Built just for Great Hearts Anthem: carline, calendar, dress code, lunch, AP exams and more, day or night.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://triveer.ai/thunderbot/">
+    <meta property="og:image" content="https://triveer.ai/thunderbot/assets/og-1200x630.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://triveer.ai/thunderbot/assets/og-1200x630.jpg">
+    <link rel="preconnect" href="https://challenges.cloudflare.com">
+    <link rel="preconnect" href="https://gha-app-879893788948.us-central1.run.app" crossorigin>
+    <link rel="preload" href="../assets/fonts/spacegrotesk-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../assets/fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <style>
+        @font-face { font-family: 'Space Grotesk'; font-style: normal; font-weight: 400 800; font-display: swap; src: url('../assets/fonts/spacegrotesk-var-latin.woff2') format('woff2'); }
+        @font-face { font-family: 'Inter'; font-style: normal; font-weight: 400 600; font-display: swap; src: url('../assets/fonts/inter-var-latin.woff2') format('woff2'); }
+
+        /* Anthem Spirit: school navy + maroon, bolt-yellow energy. Light values first,
+           dark values for "match my device" (dark) and the explicit dark choice. */
+        :root {
+            --navy: #212A61; --maroon: #7A3039; --bolt: #FFD23F; --night: #0D1433;
+            --font-display: 'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif;
+            --font-body: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif;
+
+            --bg: #EEF2FB;
+            --bg-glow: radial-gradient(120% 55% at 50% -12%, #D9E3FB 0%, rgba(217, 227, 251, 0) 62%);
+            --surface: #FFFFFF;
+            --surface-2: #E4E9F7;
+            --text: #161B3D;
+            --muted: #4F5785;
+            --line: #D3DAEE;
+            --bot-bg: #FFFFFF;
+            --bot-border: #D9DFF1;
+            --user-bg: #7A3039;
+            --user-text: #FFFFFF;
+            --chip-bg: #FFFFFF;
+            --chip-text: #212A61;
+            --chip-border: #CBD4EE;
+            --chip-on-bg: #212A61;
+            --chip-on-text: #FFFFFF;
+            --cloud-bg: #FBF0F2;
+            --cloud-hover: #F5E0E4;
+            --cloud-border: #C0808A;
+            --cloud-text: #6B2832;
+            --send-bg: #212A61;
+            --send-icon: #FFD23F;
+            --link: #2A3896;
+            --focus: #7A3039;
+            --bar-bg: rgba(238, 242, 251, 0.84);
+            --input-bg: #FFFFFF;
+            --danger: #9A2F3F;
+            --thunder-line: #9AA3C4;
+            --thunder-shadow: rgba(33, 42, 97, 0.16);
+            color-scheme: light;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) {
+                --bg: #0D1433;
+                --bg-glow: radial-gradient(120% 55% at 50% -12%, #28337C 0%, rgba(40, 51, 124, 0) 62%);
+                --surface: #161E52;
+                --surface-2: #1E2865;
+                --text: #F3F5FF;
+                --muted: #AAB3DD;
+                --line: rgba(255, 255, 255, 0.12);
+                --bot-bg: #1A2357;
+                --bot-border: rgba(255, 255, 255, 0.08);
+                --user-bg: #8C3443;
+                --chip-bg: rgba(255, 255, 255, 0.07);
+                --chip-text: #F3F5FF;
+                --chip-border: rgba(255, 255, 255, 0.16);
+                --chip-on-bg: #FFD23F;
+                --chip-on-text: #1A1530;
+                --cloud-bg: rgba(140, 52, 67, 0.2);
+                --cloud-hover: rgba(140, 52, 67, 0.34);
+                --cloud-border: rgba(255, 168, 181, 0.55);
+                --cloud-text: #FFE5EA;
+                --send-bg: #FFD23F;
+                --send-icon: #1A1530;
+                --link: #FFE27A;
+                --focus: #FFD23F;
+                --bar-bg: rgba(13, 20, 51, 0.8);
+                --input-bg: #141C4C;
+                --danger: #FF9AA8;
+                --thunder-line: #C3C9D9;
+                --thunder-shadow: rgba(3, 6, 25, 0.45);
+                color-scheme: dark;
+            }
+        }
+        :root[data-theme="dark"] {
+            --bg: #0D1433;
+            --bg-glow: radial-gradient(120% 55% at 50% -12%, #28337C 0%, rgba(40, 51, 124, 0) 62%);
+            --surface: #161E52;
+            --surface-2: #1E2865;
+            --text: #F3F5FF;
+            --muted: #AAB3DD;
+            --line: rgba(255, 255, 255, 0.12);
+            --bot-bg: #1A2357;
+            --bot-border: rgba(255, 255, 255, 0.08);
+            --user-bg: #8C3443;
+            --chip-bg: rgba(255, 255, 255, 0.07);
+            --chip-text: #F3F5FF;
+            --chip-border: rgba(255, 255, 255, 0.16);
+            --chip-on-bg: #FFD23F;
+            --chip-on-text: #1A1530;
+            --cloud-bg: rgba(140, 52, 67, 0.2);
+            --cloud-hover: rgba(140, 52, 67, 0.34);
+            --cloud-border: rgba(255, 168, 181, 0.55);
+            --cloud-text: #FFE5EA;
+            --send-bg: #FFD23F;
+            --send-icon: #1A1530;
+            --link: #FFE27A;
+            --focus: #FFD23F;
+            --bar-bg: rgba(13, 20, 51, 0.8);
+            --input-bg: #141C4C;
+            --danger: #FF9AA8;
+            --thunder-line: #C3C9D9;
+            --thunder-shadow: rgba(3, 6, 25, 0.45);
+            color-scheme: dark;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+        html, body { height: 100%; }
+        body {
+            margin: 0;
+            background: var(--bg-glow), var(--bg);
+            background-attachment: fixed;
+            color: var(--text);
+            font-family: var(--font-body);
+            font-size: 16px;
+            line-height: 1.5;
+            -webkit-text-size-adjust: 100%;
+            -webkit-tap-highlight-color: transparent;
+        }
+        button, textarea { font: inherit; color: inherit; }
+        a { color: var(--link); }
+        :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+        .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+        /* ── App shell: header / scrolling chat / composer ── */
+        .app { display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 1fr); height: var(--app-h, 100dvh); }
+        .bar {
+            display: flex; align-items: center; gap: 10px;
+            padding: calc(8px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px));
+            background: var(--bar-bg);
+            -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px);
+            border-bottom: 1px solid var(--line);
+            position: relative; z-index: 2;
+        }
+        /* ThunderBot at the top is one button: tapping it starts a new chat (with "Undo"). */
+        .brand {
+            appearance: none; border: 0; background: none; padding: 0; margin: 0; color: inherit; font: inherit; text-align: left;
+            display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; cursor: pointer; border-radius: 24px;
+        }
+        .bar-avatar { display: block; width: 44px; height: 44px; flex: 0 0 44px; border-radius: 50%; background: var(--surface-2); overflow: hidden; }
+        .bar-title { display: block; min-width: 0; flex: 1; }
+        .bar-title strong { display: block; font-family: var(--font-display); font-weight: 700; font-size: 1.12rem; letter-spacing: -0.01em; line-height: 1.15; }
+        .bar-title span { display: block; color: var(--muted); font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .icon-btn {
+            appearance: none; border: 1px solid var(--chip-border); background: var(--chip-bg); color: var(--text);
+            min-width: 44px; height: 44px; border-radius: 22px; padding: 0 12px; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-weight: 600; font-size: 0.9rem;
+        }
+        .icon-btn svg { width: 20px; height: 20px; }
+
+        #log { overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 0 16px; scroll-padding-bottom: 24px; }
+        .col { max-width: 760px; margin: 0 auto; padding-bottom: 20px; }
+
+        /* ── Welcome ── */
+        .welcome { text-align: center; padding: 18px 0 8px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; justify-items: center; }
+        .welcome > * { max-width: 100%; }
+        .welcome[hidden] { display: none; }
+        .hero { width: min(62vw, 250px); max-height: 34vh; aspect-ratio: 360 / 400; cursor: pointer; }
+        .hero .thunder { width: 100%; height: 100%; }
+        .hero .thunder-svg { height: 100%; width: auto; margin: 0 auto; }
+        .welcome h1 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: clamp(1.9rem, 8vw, 2.7rem); letter-spacing: -0.03em; line-height: 1.05; text-wrap: balance; }
+        .welcome p { margin: 0; color: var(--muted); max-width: 40ch; text-wrap: pretty; }
+        .who { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+        .who-label { color: var(--muted); font-weight: 600; font-size: 0.9rem; }
+        .seg { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 4px; border-radius: 24px; background: var(--surface-2); max-width: 100%; }
+        .seg button {
+            appearance: none; border: 0; background: transparent; color: var(--text); cursor: pointer;
+            min-height: 40px; padding: 0 12px; border-radius: 999px; font-weight: 600; font-size: 0.92rem;
+            display: inline-flex; align-items: center; gap: 7px;
+        }
+        .seg button svg { width: 18px; height: 18px; flex: 0 0 auto; }
+        .seg button[aria-checked="true"] { background: var(--chip-on-bg); color: var(--chip-on-text); }
+        .chips {
+            display: flex; gap: 8px; width: 100%; padding: 2px 2px 6px;
+            overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
+            mask-image: linear-gradient(90deg, #000 88%, transparent);
+        }
+        .chips::-webkit-scrollbar { display: none; }
+        .chip {
+            appearance: none; flex: 0 0 auto; scroll-snap-align: start; cursor: pointer;
+            border: 1px solid var(--chip-border); background: var(--chip-bg); color: var(--chip-text);
+            border-radius: 999px; padding: 10px 15px; min-height: 44px; font-weight: 600; font-size: 0.93rem; text-align: left;
+            transition: transform .12s ease;
+        }
+        .chip:active { transform: scale(0.96); }
+        @media (min-width: 640px) {
+            .chips { flex-wrap: wrap; justify-content: center; overflow: visible; mask-image: none; }
+        }
+
+        /* ── Messages ── */
+        .msgs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding-top: 10px; }
+        .msg { display: flex; gap: 8px; align-items: flex-end; min-width: 0; animation: rise .24s ease-out both; }
+        .msg.user { justify-content: flex-end; }
+        .msg .avatar { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 50%; background: var(--surface-2); overflow: hidden; }
+        /* The visitor's face: their "I'm a…" icon in their own bubble color, with a bolt-yellow accent. */
+        .msg .avatar.me { display: grid; place-items: center; background: var(--user-bg); color: var(--user-text); --persona-accent: var(--bolt); }
+        .msg .avatar.me svg { width: 20px; height: 20px; stroke-width: 2; }
+        .acc { fill: var(--persona-accent, currentColor); }
+        .acc-line { stroke: var(--persona-accent, currentColor); }
+        .bubble { min-width: 0; max-width: min(86%, 620px); padding: 11px 15px; border-radius: 20px; overflow-wrap: anywhere; }
+        .user .bubble { background: var(--user-bg); color: var(--user-text); border-bottom-right-radius: 6px; white-space: pre-wrap; }
+        .bot .stack { min-width: 0; max-width: min(88%, 640px); display: grid; gap: 6px; }
+        .bot .bubble { max-width: 100%; background: var(--bot-bg); border: 1px solid var(--bot-border); border-bottom-left-radius: 6px; }
+        .md p { margin: 0 0 0.6em; }
+        .md p:last-child, .md ul:last-child { margin-bottom: 0; }
+        .md ul { margin: 0 0 0.6em; padding-left: 1.15em; }
+        .md li { margin: 0.15em 0; }
+        .md strong { font-weight: 650; }
+        .reveal { animation: rise .28s ease-out both; }
+        @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+        .sources, .actions { min-width: 0; }
+        .sources { display: flex; flex-wrap: wrap; gap: 6px; }
+        .sources > span { width: 100%; color: var(--muted); font-size: 0.78rem; font-weight: 600; }   /* the "Related pages" heading only */
+        .src {
+            display: inline-flex; align-items: flex-start; gap: 6px; max-width: 100%; min-width: 0; overflow: hidden;
+            padding: 6px 10px; border-radius: 12px; font-size: 0.82rem; text-decoration: none; text-align: left;
+            background: var(--surface-2); color: var(--text); border: 1px solid var(--line);
+        }
+        .src-ic { flex: 0 0 auto; }
+        /* The page's name wraps instead of being cut off; its site, only when it
+           isn't the school's own, sits under it. */
+        .src-text { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
+        .src b { font-weight: 600; line-height: 1.3; white-space: normal; overflow-wrap: anywhere; }
+        .src small { color: var(--muted); font-size: 0.72rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .md a.tel { white-space: nowrap; }      /* a phone number never breaks across lines */
+        .actions { display: flex; flex-wrap: wrap; gap: 4px; }
+        .act {
+            appearance: none; border: 1px solid transparent; background: transparent; cursor: pointer;
+            min-width: 36px; height: 36px; border-radius: 18px; padding: 0 8px; font-size: 1.02rem; color: var(--muted);
+            display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+        }
+        .act:hover { background: var(--surface-2); }
+        .act[aria-pressed="true"] { background: var(--surface-2); border-color: var(--chip-border); }
+        .act svg { width: 18px; height: 18px; }
+        /* Copies of a tapped 🔥 or 💯 floating up from its button (app.js burst). */
+        .burst {
+            position: fixed; z-index: 6; width: 24px; height: 24px; line-height: 24px; text-align: center;
+            font-size: 1.1rem; pointer-events: none; opacity: 0; will-change: transform, opacity;
+        }
+        /* Suggested next questions under the newest answer: they wrap, never widen the page. */
+        /* Suggested next questions: the visitor's possible next thoughts, so on
+           their side (lined up with their bubbles, 38px = the face + gap), as
+           dashed thought clouds with a trail of thought dots. Plain chips under
+           the answer read as if already asked. */
+        .next { display: grid; justify-items: end; gap: 8px; padding-right: 38px; min-width: 0; animation: rise .3s ease-out both; }
+        .next-chip {
+            appearance: none; cursor: pointer; position: relative; display: inline-flex; align-items: center;
+            max-width: min(100%, 620px); min-height: 44px; padding: 10px 16px; text-align: left; overflow-wrap: anywhere;
+            font: inherit; font-size: 0.9rem; font-weight: 600; line-height: 1.3;
+            color: var(--cloud-text); background: var(--cloud-bg); border: 1.5px dashed var(--cloud-border); border-radius: 22px;
+            transition: transform .12s ease, background-color .15s ease;
+        }
+        .next-chip:hover { background: var(--cloud-hover); }
+        .next-chip:active { transform: scale(0.97); }
+        /* The thought trail: two little clouds from the last question toward the visitor's face. */
+        .next-chip:last-child::before, .next-chip:last-child::after {
+            content: ''; position: absolute; border-radius: 50%; background: var(--cloud-bg); border: 1.5px solid var(--cloud-border);
+        }
+        .next-chip:last-child::before { width: 12px; height: 12px; right: -17px; bottom: -3px; }
+        .next-chip:last-child::after { width: 7px; height: 7px; right: -29px; bottom: -10px; }
+        .call {
+            display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 600; font-size: 0.9rem;
+            padding: 8px 12px; border-radius: 14px; background: var(--surface-2); color: var(--text); width: fit-content;
+        }
+        .notice .bubble { border-style: dashed; }
+        .notice .retry { margin-top: 8px; }
+        .typing .bubble { display: flex; align-items: center; gap: 10px; color: var(--muted); }
+        .dots { display: inline-flex; gap: 4px; }
+        .dots i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: hop 1s infinite ease-in-out; }
+        .dots i:nth-child(2) { animation-delay: .15s; }
+        .dots i:nth-child(3) { animation-delay: .3s; }
+        @keyframes hop { 0%, 80%, 100% { transform: translateY(0); opacity: .5; } 40% { transform: translateY(-5px); opacity: 1; } }
+        .divider { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 0.8rem; }
+        .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+
+        /* ── Composer ── */
+        .composer {
+            padding: 8px max(16px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+            background: var(--bar-bg);
+            -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px);
+            border-top: 1px solid var(--line);
+        }
+        .composer .col { padding-bottom: 0; display: grid; gap: 6px; }
+        .ts-box:empty { display: none; }
+        .ts-box { display: flex; justify-content: center; }
+        form.ask { display: flex; align-items: flex-end; gap: 8px; }
+        form.ask textarea {
+            flex: 1; min-width: 0; resize: none; max-height: 140px;
+            border: 1px solid var(--chip-border); background: var(--input-bg); color: var(--text);
+            border-radius: 24px; padding: 12px 16px; font-size: 16px; line-height: 1.35;
+        }
+        form.ask textarea::placeholder { color: var(--muted); }
+        .send {
+            appearance: none; border: 0; cursor: pointer; width: 48px; height: 48px; flex: 0 0 48px; border-radius: 50%;
+            background: var(--send-bg); color: var(--send-icon); display: grid; place-items: center;
+            transition: transform .12s ease, opacity .12s ease;
+        }
+        .send svg { width: 24px; height: 24px; }
+        .send:disabled { opacity: 0.45; cursor: default; }
+        .send:not(:disabled):active { transform: scale(0.92); }
+        .fine { margin: 0; text-align: center; color: var(--muted); font-size: 0.74rem; line-height: 1.35; }
+        .fine a { color: inherit; }
+
+        /* ── Menu sheet ── */
+        dialog.sheet {
+            border: 0; padding: 0; color: var(--text); background: var(--surface);
+            width: min(100%, 460px); max-height: min(86dvh, 720px); border-radius: 24px 24px 0 0;
+            margin: auto auto 0; box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.25);
+        }
+        @media (min-width: 640px) { dialog.sheet { border-radius: 24px; margin: auto; } }
+        dialog.sheet::backdrop { background: rgba(8, 12, 34, 0.5); }
+        .sheet-inner { padding: 18px 18px calc(18px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 16px; overflow-y: auto; max-height: inherit; }
+        .sheet h2 { margin: 0; font-family: var(--font-display); font-size: 1.3rem; }
+        .sheet h3 { margin: 0 0 8px; font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+        .sheet p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+        .row { display: flex; flex-wrap: wrap; gap: 8px; }
+        .row .chip[aria-checked="true"] { background: var(--chip-on-bg); color: var(--chip-on-text); border-color: transparent; }
+        .wide { width: 100%; justify-content: flex-start; padding: 0 16px; }
+
+        /* ── Thunder popping out of the header (popOut in app.js) ── */
+        .pop { position: fixed; z-index: 5; pointer-events: none; transform-origin: 50% 30%; }
+        .pop .thunder { width: 100%; height: 100%; }
+        /* While Thunder is out, the header face (the same element as its Thunder) dims. */
+        .bar-avatar { transition: opacity .3s ease, transform .3s ease; }
+        .bar-avatar.away { opacity: 0.2; transform: scale(0.85); }
+
+        /* Short screens (most phones once the browser's bars show): a smaller
+           Thunder and tighter spacing keep the suggested questions in view. */
+        @media (max-height: 760px) {
+            .welcome { gap: 10px; padding-top: 10px; }
+            .hero { max-height: 23vh; }
+            .welcome h1 { font-size: clamp(1.6rem, 6.4vw, 2.2rem); }
+            .welcome p { font-size: 0.95rem; line-height: 1.45; }
+        }
+        @media (max-height: 640px) {
+            .hero { max-height: 18vh; }
+            .welcome p { font-size: 0.9rem; line-height: 1.4; }
+        }
+        @media (max-width: 400px) {
+            .seg button { padding: 0 10px; font-size: 0.88rem; }
+        }
+
+        .toast {
+            position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+            background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 14px; font-weight: 600; font-size: 0.9rem;
+            opacity: 0; pointer-events: none; transition: opacity .2s ease; z-index: 10; max-width: calc(100% - 32px);
+        }
+        .toast.show { opacity: 1; }
+        .toast.actionable { pointer-events: auto; display: flex; align-items: center; gap: 12px; }
+        .toast-btn {
+            appearance: none; border: 0; background: none; color: inherit; font: inherit; font-weight: 800;
+            text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 6px 4px; min-height: 36px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .msg, .reveal, .next { animation: none; }
+            .dots i { animation: none; opacity: .7; }
+            .chip, .send { transition: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app" id="app">
+        <header class="bar">
+            <button class="brand" id="brand" type="button" aria-label="ThunderBot: start a new chat">
+                <span class="bar-avatar" id="barAvatar"></span>
+                <span class="bar-title">
+                    <strong>ThunderBot</strong>
+                    <span id="tagline">Great Hearts Anthem helper</span>
+                </span>
+            </button>
+            <button class="icon-btn" id="langBtn" type="button" aria-label="Language">EN</button>
+            <button class="icon-btn" id="menuBtn" type="button" aria-label="Menu" aria-haspopup="dialog">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>
+            </button>
+        </header>
+
+        <main id="log" tabindex="-1">
+            <div class="col">
+                <section class="welcome" id="welcome" aria-labelledby="greet">
+                    <div class="hero" id="hero"></div>
+                    <h1 id="greet">Hey there! ⚡</h1>
+                    <p id="intro">I'm Thunder ⚡, built just for Great Hearts Anthem. Ask me anything about Anthem: carline, the calendar, dress code, lunch, AP exams and more, day or night.</p>
+                    <div class="who">
+                        <span class="who-label" id="whoLabel">I'm a</span>
+                        <div class="seg" role="radiogroup" aria-labelledby="whoLabel" id="audience"></div>
+                    </div>
+                    <div class="chips" id="chips"></div>
+                </section>
+                <div class="msgs" id="msgs" role="log" aria-live="polite" aria-relevant="additions"></div>
+            </div>
+        </main>
+
+        <footer class="composer">
+            <div class="col">
+                <div class="ts-box" id="tsBox"></div>
+                <form class="ask" id="ask" autocomplete="off">
+                    <label class="sr-only" for="q" id="qLabel">Your question</label>
+                    <textarea id="q" rows="1" maxlength="1000" enterkeyhint="send" placeholder="Ask Thunder anything…"></textarea>
+                    <button class="send" id="send" type="submit" aria-label="Send" disabled>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.2 2 5 13.4h5.6L9.4 22 19 9.8h-5.7L13.2 2Z" fill="currentColor"/></svg>
+                    </button>
+                </form>
+                <p class="fine" id="fine">Powered by <a href="../" target="_blank" rel="noopener">triveer.ai</a> · Please don't share personal info · <a href="../privacy.html#thunderbot">Privacy</a></p>
+            </div>
+        </footer>
+    </div>
+
+    <dialog class="sheet" id="menu" aria-labelledby="menuTitle">
+        <div class="sheet-inner">
+            <h2 id="menuTitle">Menu</h2>
+            <button class="icon-btn wide" id="newChat" type="button"></button>
+            <div>
+                <h3 id="langTitle">Language</h3>
+                <div class="row" role="radiogroup" aria-labelledby="langTitle" id="langRow"></div>
+            </div>
+            <div>
+                <h3 id="themeTitle">Theme</h3>
+                <div class="row" role="radiogroup" aria-labelledby="themeTitle" id="themeRow"></div>
+            </div>
+            <div class="row">
+                <button class="icon-btn" id="shareApp" type="button"></button>
+                <button class="icon-btn" id="install" type="button" hidden></button>
+            </div>
+            <p id="installHint" hidden></p>
+            <div>
+                <h3 id="aboutTitle">About ThunderBot</h3>
+                <p id="aboutText"></p>
+                <p><a href="../privacy.html#thunderbot" id="privacyLink">Privacy</a></p>
+            </div>
+            <button class="icon-btn wide" id="closeMenu" type="button"></button>
+        </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="thunder.js?v=2026-11-30-3" defer></script>
+    <script src="app.js?v=2026-11-30-3" defer></script>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad" defer></script>
+</body>
+</html>

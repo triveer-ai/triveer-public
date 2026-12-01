@@ -1,0 +1,15 @@
+{
+  "name": "ThunderBot: Great Hearts Anthem helper",
+  "short_name": "ThunderBot",
+  "description": "Ask anything about Great Hearts Anthem. Answers come from the school's public website.",
+  "start_url": "/thunderbot/",
+  "scope": "/thunderbot/",
+  "display": "standalone",
+  "background_color": "#0D1433",
+  "theme_color": "#0D1433",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,1218 @@
+/*!
+ * ThunderBot page (triveer.ai/thunderbot): chat, languages and Thunder's moods.
+ * No framework, no trackers.
+ */
+(function () {
+  'use strict';
+
+  // Never inside another site's frame (a frame can trick a tap): leave it, or stay hidden.
+  if (window.top !== window.self) {
+    try { window.top.location.replace(window.location.href); } catch (e) { /* blocked */ }
+    document.documentElement.style.display = 'none';
+    return;
+  }
+
+  // ── Settings ────────────────────────────────────────────────────────────
+  var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  var API = LOCAL ? 'http://127.0.0.1:5001' : 'https://gha-app-879893788948.us-central1.run.app';
+  // Public by design (only works on this site); a test key when run locally.
+  var TURNSTILE_SITE_KEY = '0x4AAAAAAGaBYe8KNCr-KNOz';
+  var SITE_KEY = LOCAL ? '1x00000000000000000000BB' : TURNSTILE_SITE_KEY;
+  var PAGE_URL = 'https://triveer.ai/thunderbot/';
+  var OFFICE_PHONE = '623-465-4776';
+  var MAX_LEN = 1000;
+  var KEEP = 40;                    // messages remembered on this device
+  var SCHOOL_HOST = 'anthem.greatheartsamerica.org';   // "Related pages" from here show no site name
+  var POP_EVERY = 3;                // Thunder pops out at most once every 3 answers...
+  var POP_MS = 4000;                // ...for about 4 seconds
+  // The "I'm a…" choices, drawn as icons (the same on every phone, unlike emoji):
+  // a graduation cap with a lightning-bolt tassel, a grown-up and a child with a
+  // heart, a board with a check. Lines take the text color; the accent is bolt
+  // yellow on the visitor's face, plain elsewhere (--persona-accent).
+  var SVG_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">';
+  var PERSONA = {
+    student: SVG_OPEN + '<path d="M12 4.2 22 8.8l-10 4.6L2 8.8Z" fill="currentColor" fill-opacity=".2"/>' +
+      '<path d="M6.3 11.1v4c0 1.7 2.6 3.1 5.7 3.1s5.7-1.4 5.7-3.1v-4"/>' +
+      '<path class="acc" stroke="none" d="M21.3 9.6 18.5 14.4h2.1l-1.5 4.9 3.9-6.2h-2.2l1.6-3.5Z"/></svg>',
+    parent: SVG_OPEN + '<circle cx="8.5" cy="7.4" r="2.7"/><path d="M3.8 20.2v-3a4.7 4.7 0 0 1 9.4 0v3"/>' +
+      '<circle cx="17.2" cy="11.6" r="2.1"/><path d="M13.8 20.2v-1.4a3.4 3.4 0 0 1 6.8 0v1.4"/>' +
+      '<path class="acc" stroke="none" d="M17.2 7.6c-1.8-1.1-2.7-2.1-2.7-3.1a1.35 1.35 0 0 1 2.7-.7 1.35 1.35 0 0 1 2.7.7c0 1-.9 2-2.7 3.1Z"/></svg>',
+    teacher: SVG_OPEN + '<rect x="2.8" y="3.4" width="18.4" height="12.4" rx="1.7" fill="currentColor" fill-opacity=".2"/>' +
+      '<path d="M8.8 21.2l1.7-5.4M15.2 21.2l-1.7-5.4"/><path class="acc-line" stroke-width="2.3" d="M7.6 9.9l2.8 2.7 6-6"/></svg>'
+  };
+
+  // ── Words, in three languages ───────────────────────────────────────────
+  var I18N = {
+    en: {
+      code: 'EN', name: 'English', htmlLang: 'en',
+      tagline: 'Great Hearts Anthem helper',
+      greet: { morning: 'Hey there, good morning! ☀️', afternoon: 'Hey there! ⚡', evening: 'Hey there, good evening! 🌙', night: 'Hey there, night owl! 🦉' },
+      intro: "I'm Thunder ⚡, built just for Great Hearts Anthem. Ask me anything about Anthem: carline, the calendar, dress code, lunch, AP exams and more, day or night.",
+      iAm: "I'm a", aud: { student: 'Student', parent: 'Parent', teacher: 'Teacher' },
+      chips: {
+        parent: ['How do I report an absence?', 'How does carline work?', "What's the dress code?", 'When is the next break?', 'How do I order lunch?', 'How do I contact the headmaster?'],
+        student: ['When is the next day off?', "What's the dress code?", 'What clubs can I join?', 'How do I get college credit?', 'How do AP and CLEP exams work?', 'When are finals?'],
+        teacher: ['When is the next early release?', 'What are the school hours?', "What's the discipline policy?", 'Where is the family handbook?', 'When is the next day off?', 'What are the office hours?']
+      },
+      question: 'Your question', placeholder: 'Ask Thunder anything…', send: 'Send',
+      // While Thunder works on an answer, one at a time in a random order (see addTyping).
+      thinking: ['Charging up ⚡', 'Flipping through the handbook 📖', 'Checking the calendar 📅', 'Putting on my thinking cap 🎓',
+                 'Sharpening my pencil ✏️', 'Digging through my backpack 🎒', 'Reading the bulletin board 📌',
+                 'Flapping through the folders 🗂️', 'Walking (not running) to the library 📚', 'Doing the math 🧮',
+                 'Highlighting the good parts 🖍️', 'Checking my notes 📝', 'Raising my wing 🙋', 'Double-checking my homework ✅',
+                 'Soaring through the school pages 🦅', 'Writing it down neatly ✍️'],
+      almost: 'Almost there…',
+      nextLabel: 'Suggested questions',
+      rate: 'Whoa, speedrun! ⚡ Give me a few seconds, then try again.',
+      network: "I couldn't reach my brain just now. Check your connection and try again.",
+      busy: 'Lots of questions right now! ⚡ Try again in a moment.',
+      verifyFail: "I couldn't confirm you're a person. Refresh the page and try again.",
+      notReady: 'ThunderBot is still getting set up. Please check back soon.',
+      recharging: '⚡ ThunderBot is recharging and will be back tomorrow. For anything urgent, call the front office at ' + OFFICE_PHONE + '.',
+      dayLimit: "⚡ That's a lot of questions from this network today! I'll be back tomorrow. For anything urgent, call the front office at " + OFFICE_PHONE + '.',
+      retry: 'Try again', newSession: "New session: I don't remember earlier messages.",
+      related: 'Related pages', callOffice: 'Call the front office', helpful: 'Helpful', notHelpful: 'Not helpful',
+      fire: 'Love it', hundred: 'Spot on', copy: 'Copy', copied: 'Copied', share: 'Share', thanksFeedback: 'Thanks for telling me!', thanksDown: "Thanks! We'll read this question and answer to fix it.",
+      menu: 'Menu', newChat: '✨ New chat', language: 'Language', theme: 'Theme',
+      themes: { auto: 'Match my device', light: '☀️ Light', dark: '🌙 Dark' },
+      shareApp: '📤 Share ThunderBot', shareText: 'Ask ThunderBot anything about Great Hearts Anthem:',
+      install: '📲 Add to home screen', installIOS: 'On iPhone: tap Share, then Add to Home Screen.',
+      about: 'About ThunderBot',
+      aboutText: "ThunderBot is powered by TriVeer.AI. It answers from Great Hearts Anthem's public website, day or night, in English, Spanish and Chinese. It's an independent helper, not an official Great Hearts channel, so please confirm anything important with the front office. Use it at your own risk: answers are generated automatically and can be wrong.",
+      privacy: 'Privacy', close: 'Close', langNow: 'Language: English',
+      powered: ['Powered by ', ''], noPersonal: "Please don't share personal info",
+      brandLabel: 'ThunderBot: start a new chat', newChatDone: 'New chat started.', undo: 'Undo',
+      thunderLabel: 'Thunder, the ThunderBot eagle'
+    },
+    es: {
+      code: 'ES', name: 'Español', htmlLang: 'es',
+      tagline: 'Ayudante de Great Hearts Anthem',
+      greet: { morning: '¡Hola, buenos días! ☀️', afternoon: '¡Hola, qué tal! ⚡', evening: '¡Hola, buenas noches! 🌙', night: '¡Hola! ¿Aún sin dormir? 🦉' },
+      intro: 'Soy Thunder ⚡, creado especialmente para Great Hearts Anthem. Pregúntame lo que quieras sobre Anthem: la fila de autos, el calendario, el uniforme, el almuerzo, los exámenes AP y más, de día o de noche.',
+      iAm: 'Soy', aud: { student: 'Estudiante', parent: 'Padre o madre', teacher: 'Maestro/a' },
+      chips: {
+        parent: ['¿Cómo reporto una ausencia?', '¿Cómo funciona la fila de autos?', '¿Cuál es el código de vestimenta?', '¿Cuándo son las próximas vacaciones?', '¿Cómo pido el almuerzo?', '¿Cómo contacto al director?'],
+        student: ['¿Cuándo es el próximo día libre?', '¿Cuál es el código de vestimenta?', '¿A qué clubes me puedo unir?', '¿Cómo obtengo créditos universitarios?', '¿Cómo funcionan los exámenes AP y CLEP?', '¿Cuándo son los exámenes finales?'],
+        teacher: ['¿Cuándo es la próxima salida temprano?', '¿Cuál es el horario escolar?', '¿Cuál es la política de disciplina?', '¿Dónde está el manual para familias?', '¿Cuándo es el próximo día libre?', '¿Cuál es el horario de la oficina?']
+      },
+      question: 'Tu pregunta', placeholder: 'Pregúntale a Thunder…', send: 'Enviar',
+      thinking: ['Cargando energía ⚡', 'Revisando el manual 📖', 'Mirando el calendario 📅', 'Encendiendo las neuronas 🧠',
+                 'Sacándole punta al lápiz ✏️', 'Buscando en mi mochila 🎒', 'Leyendo el tablero de anuncios 📌',
+                 'Aleteando entre carpetas 🗂️', 'Caminando (sin correr) a la biblioteca 📚', 'Haciendo cuentas 🧮',
+                 'Subrayando lo importante 🖍️', 'Repasando mis apuntes 📝', 'Levantando el ala 🙋', 'Revisando la tarea dos veces ✅',
+                 'Volando por las páginas de la escuela 🦅', 'Escribiéndolo con buena letra ✍️'],
+      almost: 'Ya casi…',
+      nextLabel: 'Preguntas sugeridas',
+      rate: '¡Uy, qué rápido! ⚡ Espera unos segundos e inténtalo de nuevo.',
+      network: 'No pude conectarme. Revisa tu conexión e inténtalo de nuevo.',
+      busy: '¡Muchas preguntas ahora mismo! ⚡ Inténtalo de nuevo en un momento.',
+      verifyFail: 'No pude confirmar que eres una persona. Recarga la página e inténtalo de nuevo.',
+      notReady: 'ThunderBot se está preparando. Vuelve pronto.',
+      recharging: '⚡ ThunderBot se está recargando y vuelve mañana. Si es urgente, llama a la oficina al ' + OFFICE_PHONE + '.',
+      dayLimit: '⚡ ¡Muchas preguntas desde esta red hoy! Vuelvo mañana. Si es urgente, llama a la oficina al ' + OFFICE_PHONE + '.',
+      retry: 'Intentar de nuevo', newSession: 'Nueva sesión: no recuerdo los mensajes anteriores.',
+      related: 'Páginas relacionadas', callOffice: 'Llamar a la oficina', helpful: 'Útil', notHelpful: 'No fue útil',
+      fire: 'Me encanta', hundred: 'Perfecto', copy: 'Copiar', copied: 'Copiado', share: 'Compartir', thanksFeedback: '¡Gracias por decírmelo!', thanksDown: '¡Gracias! Leeremos esta pregunta y la respuesta para corregirla.',
+      menu: 'Menú', newChat: '✨ Nuevo chat', language: 'Idioma', theme: 'Tema',
+      themes: { auto: 'Igual que mi dispositivo', light: '☀️ Claro', dark: '🌙 Oscuro' },
+      shareApp: '📤 Compartir ThunderBot', shareText: 'Pregúntale a ThunderBot sobre Great Hearts Anthem:',
+      install: '📲 Agregar a la pantalla de inicio', installIOS: 'En iPhone: toca Compartir y luego Agregar a inicio.',
+      about: 'Acerca de ThunderBot',
+      aboutText: 'ThunderBot funciona con la tecnología de TriVeer.AI. Responde con la información pública del sitio web de Great Hearts Anthem, de día o de noche, en inglés, español y chino. Es un ayudante independiente, no un canal oficial de Great Hearts, así que confirma lo importante con la oficina. Úsalo bajo tu propio riesgo: las respuestas se generan automáticamente y pueden ser incorrectas.',
+      privacy: 'Privacidad', close: 'Cerrar', langNow: 'Idioma: español',
+      powered: ['Con la tecnología de ', ''], noPersonal: 'No compartas información personal',
+      brandLabel: 'ThunderBot: empezar un chat nuevo', newChatDone: 'Nuevo chat.', undo: 'Deshacer',
+      thunderLabel: 'Thunder, el águila de ThunderBot'
+    },
+    zh: {
+      code: '中文', name: '简体中文', htmlLang: 'zh-Hans',
+      tagline: 'Great Hearts Anthem 小助手',
+      greet: { morning: '嗨，早上好！☀️', afternoon: '嗨，你好！⚡', evening: '嗨，晚上好！🌙', night: '嗨，夜猫子！🦉' },
+      intro: '我是 Thunder ⚡，专为 Great Hearts Anthem 打造。关于 Anthem 的任何问题都可以问我：接送车道、校历、着装要求、午餐、AP 考试等等，白天晚上都在。',
+      iAm: '我是', aud: { student: '学生', parent: '家长', teacher: '老师' },
+      chips: {
+        parent: ['怎么请假（报告缺勤）？', '接送车道是怎么安排的？', '着装要求是什么？', '下一个假期是什么时候？', '怎么订午餐？', '怎么联系校长？'],
+        student: ['下一个休息日是哪天？', '着装要求是什么？', '我可以参加哪些社团？', '怎么获得大学学分？', '怎么参加 AP 和 CLEP 考试？', '期末考试是什么时候？'],
+        teacher: ['下一次提前放学是什么时候？', '学校的上课时间是几点到几点？', '学校的纪律规定是什么？', '家庭手册在哪里？', '下一个休息日是哪天？', '办公室几点开门？']
+      },
+      question: '你的问题', placeholder: '有什么想问 Thunder 的？', send: '发送',
+      thinking: ['正在充电 ⚡', '正在翻阅手册 📖', '正在查看校历 📅', '戴上思考帽 🎓',
+                 '正在削铅笔 ✏️', '翻翻我的书包 🎒', '看看公告栏 📌',
+                 '扑腾着翅膀翻文件夹 🗂️', '走去图书馆（走廊不许跑）📚', '算一算 🧮',
+                 '正在划重点 🖍️', '翻翻笔记 📝', '举起翅膀抢答 🙋', '再检查一遍作业 ✅',
+                 '在学校网页上空盘旋 🦅', '工工整整写下来 ✍️'],
+      almost: '马上就好…',
+      nextLabel: '推荐的问题',
+      rate: '哇，太快啦！⚡ 请稍等几秒再试。',
+      network: '暂时连接不上。请检查网络后再试。',
+      busy: '现在提问的人太多啦！⚡ 请稍后再试。',
+      verifyFail: '无法确认你是真人。请刷新页面后再试。',
+      notReady: 'ThunderBot 正在准备中，请稍后再来。',
+      recharging: '⚡ ThunderBot 正在充电，明天回来。如有急事，请致电学校前台：' + OFFICE_PHONE + '。',
+      dayLimit: '⚡ 今天这个网络的提问太多啦！我明天回来。如有急事，请致电学校前台：' + OFFICE_PHONE + '。',
+      retry: '重试', newSession: '新的会话：我不记得之前的消息了。',
+      related: '相关页面', callOffice: '致电学校前台', helpful: '有帮助', notHelpful: '没帮助',
+      fire: '太棒了', hundred: '完全正确', copy: '复制', copied: '已复制', share: '分享', thanksFeedback: '谢谢你的反馈！', thanksDown: '谢谢！我们会查看这个问题和回答，并加以改正。',
+      menu: '菜单', newChat: '✨ 新对话', language: '语言', theme: '主题',
+      themes: { auto: '跟随设备', light: '☀️ 浅色', dark: '🌙 深色' },
+      shareApp: '📤 分享 ThunderBot', shareText: '关于 Great Hearts Anthem 的问题，都可以问 ThunderBot：',
+      install: '📲 添加到主屏幕', installIOS: '在 iPhone 上：点击“分享”，然后选择“添加到主屏幕”。',
+      about: '关于 ThunderBot',
+      aboutText: 'ThunderBot 由 TriVeer.AI 提供技术支持，回答内容来自 Great Hearts Anthem 的公开网站，全天候支持英文、西班牙文和中文。它是独立的小助手，不是 Great Hearts 的官方渠道，重要事项请向学校前台确认。使用风险自负：回答由系统自动生成，可能有误。',
+      privacy: '隐私', close: '关闭', langNow: '语言：简体中文',
+      powered: ['由 ', ' 提供技术支持'], noPersonal: '请勿分享个人信息',
+      brandLabel: 'ThunderBot：开始新对话', newChatDone: '已开始新对话。', undo: '撤销',
+      thunderLabel: 'ThunderBot 的老鹰 Thunder'
+    }
+  };
+  var LANGS = ['en', 'es', 'zh'];
+
+  // ── Small helpers ───────────────────────────────────────────────────────
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function t(key) { return I18N[state.lang][key]; }
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Storage can be missing or blocked (private mode, school-managed browsers),
+  // so every read and write is wrapped and the page works without it.
+  var store = {
+    get: function (k, fallback) {
+      try { var v = localStorage.getItem('tb.' + k); return v == null ? fallback : JSON.parse(v); } catch (e) { return fallback; }
+    },
+    set: function (k, v) { try { localStorage.setItem('tb.' + k, JSON.stringify(v)); } catch (e) { /* ignore */ } },
+    del: function (k) { try { localStorage.removeItem('tb.' + k); } catch (e) { /* ignore */ } }
+  };
+
+  function pickLang() {
+    var prefs = (navigator.languages || [navigator.language || 'en']).map(function (l) { return String(l).toLowerCase(); });
+    for (var i = 0; i < prefs.length; i++) {
+      if (prefs[i].indexOf('es') === 0) return 'es';
+      if (prefs[i].indexOf('zh') === 0) return 'zh';
+      if (prefs[i].indexOf('en') === 0) return 'en';
+    }
+    return 'en';
+  }
+
+  var state = {
+    lang: LANGS.indexOf(store.get('lang')) >= 0 ? store.get('lang') : pickLang(),
+    audience: ['student', 'parent', 'teacher'].indexOf(store.get('audience')) >= 0 ? store.get('audience') : 'parent',
+    theme: ['auto', 'light', 'dark'].indexOf(store.get('theme')) >= 0 ? store.get('theme') : 'auto',
+    history: Array.isArray(store.get('history')) ? store.get('history') : [],
+    pass: readPass(),
+    sending: false,
+    tsReady: false,
+    widgetId: null,
+    waiters: []
+  };
+
+  // ── Thunder ─────────────────────────────────────────────────────────────
+  var hero = window.ThunderMascot ? ThunderMascot.create($('hero'), { size: 'hero', followPointer: true, label: t('thunderLabel') }) : null;
+  var head = window.ThunderMascot ? ThunderMascot.create($('barAvatar'), { size: 'header', decorative: true, tapToPlay: false }) : null;
+  var AVATAR = window.ThunderMascot ? ThunderMascot.avatar() : '';
+  function thunders() { return [hero, head].filter(Boolean); }
+  function mood(m) { thunders().forEach(function (x) { x.setMood(m); }); }
+  function act(a) { thunders().forEach(function (x) { x.poke(); x.play(a); }); }
+  function poke() { thunders().forEach(function (x) { x.poke(); }); }
+  function talkFor(ms) { thunders().forEach(function (x) { x.talk(ms); }); }
+
+  // ── Thunder reacts to answers ───────────────────────────────────────────
+  // Thunder reacts to each answer in the header; at most
+  // once every POP_EVERY answers he also pops out of the header, full size,
+  // into empty space beside or below the answer for about POP_MS, then flies
+  // back. Never over the answer, never while a phone's keyboard is up, never
+  // with reduced motion, and never for a worried visitor (wellbeing: calm).
+  var REACTIONS = { events: 'celebrate', athletics: 'celebrate', lunch: 'yum', dress_code: 'proud',
+                    academics: 'aha', ap_clep: 'aha', enrollment: 'welcome', clubs: 'dance' };
+  var THEN = { celebrate: 'happy', shrug: 'tilt', yum: 'happy', proud: 'wink', aha: 'nod', welcome: 'wave',
+               dance: 'spin', happy: 'wave' };     // a second move, to fill the ~4 seconds
+  var sincePop = POP_EVERY;                         // answers since the last pop-out (the first answer may pop)
+  var endPop = null;                                // sends a pop-out home early
+
+  function reactionFor(d) {
+    if (d.topic === 'wellbeing') return 'caring';
+    if (d.answered === false) return 'shrug';
+    return REACTIONS[d.topic] || 'happy';
+  }
+
+  // A phone's keyboard is up: there's little room, and the person is typing.
+  function keyboardOpen() {
+    if (!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches)) return false;
+    var vv = window.visualViewport;
+    return document.activeElement === q || !!(vv && vv.height < window.innerHeight * 0.75);
+  }
+
+  // Empty space that doesn't touch the newest answer: beside the conversation
+  // on wide screens, else below the answer, above the composer. null if none.
+  function popSpot(row) {
+    var bar = document.querySelector('.bar').getBoundingClientRect();
+    var comp = document.querySelector('.composer').getBoundingClientRect();
+    var col = msgs.getBoundingClientRect();
+    var r = row.getBoundingClientRect();
+    var w = window.innerWidth >= 900 ? 150 : 124, h = w * 400 / 360;
+    var y = Math.min(Math.max(r.top, bar.bottom + 8), comp.top - h - 8);
+    if (window.innerWidth - col.right >= w + 32) return { x: col.right + 16, y: y, w: w, h: h };
+    if (col.left >= w + 32) return { x: col.left - w - 16, y: y, w: w, h: h };
+    var room = comp.top - r.bottom - 12;
+    if (room >= h) return { x: col.right - w, y: r.bottom + 6 + (room - h) / 2, w: w, h: h };
+    return null;
+  }
+
+  function popOut(name, row) {
+    var spot = popSpot(row);
+    var face = $('barAvatar');
+    if (!spot || !window.ThunderMascot) return false;
+    var box = el('div', 'pop');
+    box.setAttribute('aria-hidden', 'true');
+    box.style.cssText = 'left:' + spot.x + 'px;top:' + spot.y + 'px;width:' + spot.w + 'px;height:' + spot.h + 'px';
+    // Thunder goes in a child: create() makes its element position: relative,
+    // which on the box itself would undo the box's position: fixed.
+    var stage = el('div');
+    box.appendChild(stage);
+    document.body.appendChild(box);
+    var bird = ThunderMascot.create(stage, { size: 'hero', decorative: true, idleActions: false, tapToPlay: false, sleepAfter: 0 });
+    // Out of the header face and back into it: only transform and opacity move.
+    var f = face.getBoundingClientRect();
+    var away = 'translate(' + Math.round(f.left + f.width / 2 - (spot.x + spot.w / 2)) + 'px,' +
+               Math.round(f.top + f.height / 2 - (spot.y + spot.h * 0.3)) + 'px) scale(' + (f.width * 1.6 / spot.w).toFixed(3) + ')';
+    face.classList.add('away');
+    var grow = box.animate([{ transform: away, opacity: 0 }, { transform: 'none', opacity: 1 }],
+                           { duration: 520, easing: 'cubic-bezier(.3,1.45,.5,1)' });
+    // The person scrolls, taps or types: Thunder heads home (the spot could
+    // cover text after a scroll). The page's own scrolling doesn't count.
+    var USER = ['wheel', 'touchmove', 'keydown', 'pointerdown'];
+    var done = false, timer;
+    function finish() {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      endPop = null;
+      USER.forEach(function (type) { window.removeEventListener(type, finish, true); });
+      var back = box.animate([{ transform: 'none', opacity: 1 }, { transform: away, opacity: 0 }],
+                             { duration: 420, easing: 'cubic-bezier(.5,0,.75,.2)', fill: 'forwards' });
+      var cleanup = function () { bird.destroy(); box.remove(); face.classList.remove('away'); };
+      back.finished.then(cleanup, cleanup);
+    }
+    USER.forEach(function (type) { window.addEventListener(type, finish, { capture: true, passive: true }); });
+    endPop = finish;
+    grow.finished.then(function () {
+      if (!done) bird.play(name).then(function () { if (!done && THEN[name]) bird.play(THEN[name]); });
+    }, function () { /* cancelled */ });
+    timer = setTimeout(finish, POP_MS);
+    return true;
+  }
+
+  function react(d, row) {
+    var name = reactionFor(d);
+    // POP_EVERY 3: a pop-out, two answers without, then the third may pop again (answers 1, 4, 7…).
+    var mayPop = name !== 'caring' && sincePop >= POP_EVERY - 1 && !reduceMotion && !document.hidden && !keyboardOpen() && !endPop;
+    if (!mayPop) {
+      sincePop++;
+      if (head) head.play(name);
+      return;
+    }
+    // Let the answer settle on screen first (it scrolls into view).
+    setTimeout(function () {
+      if (popOut(name, row)) sincePop = 0;
+      else { sincePop++; if (head) head.play(name); }
+    }, 650);
+  }
+
+  // ── Theme and language ──────────────────────────────────────────────────
+  function applyTheme() {
+    if (state.theme === 'auto') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', state.theme);
+  }
+
+  function greeting() {
+    var h = new Date().getHours();
+    var g = t('greet');
+    return h < 5 ? g.night : h < 12 ? g.morning : h < 17 ? g.afternoon : h < 22 ? g.evening : g.night;
+  }
+
+  function applyTexts() {
+    var L = I18N[state.lang];
+    document.documentElement.lang = L.htmlLang;
+    $('tagline').textContent = L.tagline;
+    $('langBtn').textContent = L.code;
+    $('langBtn').setAttribute('aria-label', L.code + ', ' + L.language + ': ' + L.name);
+    $('menuBtn').setAttribute('aria-label', L.menu);
+    $('greet').textContent = greeting();
+    $('intro').textContent = L.intro;
+    $('whoLabel').textContent = L.iAm;
+    $('qLabel').textContent = L.question;
+    $('q').placeholder = L.placeholder;
+    $('send').setAttribute('aria-label', L.send);
+    var fine = $('fine');
+    fine.textContent = L.powered[0];
+    var home = el('a', null, 'triveer.ai');
+    home.href = '../';
+    home.target = '_blank';
+    home.rel = 'noopener';
+    fine.appendChild(home);
+    fine.appendChild(document.createTextNode(L.powered[1] + ' · ' + L.noPersonal + ' · '));
+    var a = el('a', null, L.privacy);
+    a.href = '../privacy.html#thunderbot';
+    fine.appendChild(a);
+    $('brand').setAttribute('aria-label', L.brandLabel);
+    $('menuTitle').textContent = L.menu;
+    $('newChat').textContent = L.newChat;
+    $('langTitle').textContent = L.language;
+    $('themeTitle').textContent = L.theme;
+    $('shareApp').textContent = L.shareApp;
+    $('install').textContent = L.install;
+    $('installHint').textContent = L.installIOS;
+    $('aboutTitle').textContent = L.about;
+    $('aboutText').textContent = L.aboutText;
+    $('privacyLink').textContent = L.privacy;
+    $('closeMenu').textContent = L.close;
+    renderAudience();
+    renderChips();
+    renderMenuChoices();
+  }
+
+  function setLang(code) {
+    if (LANGS.indexOf(code) < 0) return;
+    state.lang = code;
+    store.set('lang', code);
+    applyTexts();
+  }
+
+  // ── Welcome: "I'm a…" and the starter questions ─────────────────────────
+  function renderAudience() {
+    var box = $('audience');
+    box.textContent = '';
+    ['student', 'parent', 'teacher'].forEach(function (a) {
+      var b = el('button');
+      b.innerHTML = PERSONA[a];                     // the icon (our own drawing)
+      b.appendChild(el('span', null, t('aud')[a]));
+      b.type = 'button';
+      b.setAttribute('role', 'radio');
+      b.setAttribute('aria-checked', String(state.audience === a));
+      b.addEventListener('click', function () {
+        state.audience = a;
+        store.set('audience', a);
+        renderAudience();
+        renderChips();
+        act('nod');
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function renderChips() {
+    var box = $('chips');
+    box.textContent = '';
+    t('chips')[state.audience].forEach(function (q) {
+      var b = el('button', 'chip', q);
+      b.type = 'button';
+      b.addEventListener('click', function () { send(q); });
+      box.appendChild(b);
+    });
+    box.scrollLeft = 0;
+  }
+
+  function collapseWelcome() {
+    var w = $('welcome');
+    if (!w.hidden) {
+      w.hidden = true;
+      if (head) head.play('nod');
+    }
+  }
+
+  // ── Turning the bot's reply into safe HTML ──────────────────────────────
+  // Everything is escaped first; then we add back just paragraphs, bullet
+  // lists, **bold** and http(s) links. Nothing else from the reply can become HTML.
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function links(html) {
+    html = html.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+    // A link is made of the characters URLs use (ASCII only): in a Chinese answer the
+    // text right after a link has no space before it ("…/enroll/，您可以…").
+    return html.replace(/(^|[^"(>])(https?:\/\/[A-Za-z0-9\-._~:\/?#\[\]@!$&'()*+,;=%]+)/g, function (m, pre, url) {
+      var trail = '';
+      while (/[.,!?;:)\]]$/.test(url)) { trail = url.slice(-1) + trail; url = url.slice(0, -1); }
+      return pre + '<a href="' + url + '" target="_blank" rel="noopener">' + url + '</a>' + trail;
+    });
+  }
+  function bold(s) { return s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>'); }
+  // Phone numbers and email addresses become tap-to-call and tap-to-email links.
+  // Each link is built only from what its pattern allows (digits; the characters
+  // of an address), so nothing else in a reply can become a link this way. A
+  // number never breaks across lines; an address breaks only after its "@".
+  var PHONE = /(^|[^\w(])(\(?\d{3}\)?[\s.-]?\d{3}[\s.-]\d{4})(?!\w)/g;
+  var EMAIL = /([A-Za-z0-9._%+-]+)@([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,})/g;
+  function outsideLinks(html, fn) {
+    return html.split(/(<a\b[^>]*>[\s\S]*?<\/a>)/).map(function (part, i) { return i % 2 ? part : fn(part); }).join('');
+  }
+  function contacts(html) {
+    html = outsideLinks(html, function (s) {
+      return s.replace(PHONE, function (m, pre, num) {
+        return pre + '<a class="tel" href="tel:+1' + num.replace(/\D/g, '') + '">' + num + '</a>';
+      });
+    });
+    return outsideLinks(html, function (s) {
+      return s.replace(EMAIL, function (m, user, domain) {
+        return '<a class="mail" href="mailto:' + user + '@' + domain + '">' + user + '@<wbr>' + domain + '</a>';
+      });
+    });
+  }
+  function markdown(text) {
+    var BULLET = /^\s*[-*•]\s+/;
+    var out = [];
+    esc(text).split(/\n{2,}/).forEach(function (block) {
+      var para = [], items = [];
+      function flushPara() { if (para.length) { out.push('<p>' + para.join('<br>') + '</p>'); para = []; } }
+      function flushList() { if (items.length) { out.push('<ul>' + items.join('') + '</ul>'); items = []; } }
+      block.split('\n').forEach(function (line) {
+        if (!line.trim()) return;
+        if (BULLET.test(line)) { flushPara(); items.push('<li>' + contacts(links(bold(line.replace(BULLET, '')))) + '</li>'); }
+        else { flushList(); para.push(contacts(links(bold(line)))); }
+      });
+      flushPara();
+      flushList();
+    });
+    return out.join('');
+  }
+
+  // ── Messages ────────────────────────────────────────────────────────────
+  var msgs = $('msgs');
+  var log = $('log');
+
+  function scrollDown(smooth) {
+    requestAnimationFrame(function () {
+      log.scrollTo({ top: log.scrollHeight, behavior: smooth && !reduceMotion ? 'smooth' : 'auto' });
+    });
+  }
+
+  function remember(entry) {
+    state.history.push(entry);
+    state.history = state.history.slice(-KEEP);
+    store.set('history', state.history);
+  }
+
+  // The visitor's messages, on the right, with the face of the "I'm a…" choice
+  // they asked as: Thunder's answers have his face on the left, so who said
+  // what is clear at a glance. Saved with each message, so it stays right
+  // after a change of choice or a reload.
+  function addUser(text, persona) {
+    var row = el('div', 'msg user');
+    row.appendChild(el('div', 'bubble', text));
+    var face = el('div', 'avatar me');
+    face.innerHTML = PERSONA[persona] || PERSONA[state.audience] || PERSONA.parent;   // our own drawing, never visitor text
+    face.setAttribute('aria-hidden', 'true');
+    row.appendChild(face);
+    msgs.appendChild(row);
+    scrollDown(true);
+  }
+
+  function botRow() {
+    var row = el('div', 'msg bot');
+    var av = el('div', 'avatar');
+    av.innerHTML = AVATAR;
+    av.setAttribute('aria-hidden', 'true');
+    var stack = el('div', 'stack');
+    row.appendChild(av);
+    row.appendChild(stack);
+    return { row: row, stack: stack };
+  }
+
+  // A "Related pages" chip: the page's name (or its address), and its site
+  // only when that isn't the school's own. Names wrap instead of being cut off.
+  function sourceLink(url, title) {
+    var u;
+    try { u = new URL(url); } catch (e) { return null; }
+    if (!/^https?:$/.test(u.protocol)) return null;
+    var host = u.hostname.replace(/^www\./, '');
+    var name = String(title || '').trim();
+    if (!name) {
+      name = u.pathname.split('/').filter(Boolean).pop() || '';
+      try { name = decodeURIComponent(name); } catch (e) { /* keep as is */ }
+      name = name.replace(/\.(pdf|html?)$/i, '').replace(/[-_]+/g, ' ').trim();
+      if (/^urn:|[0-9a-f]{8}-[0-9a-f]{4}/i.test(name)) name = '';   // a viewer's document id isn't a name
+    }
+    var a = el('a', 'src');
+    a.href = u.href;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.appendChild(el('span', 'src-ic', '📎'));
+    var label = el('span', 'src-text');
+    label.appendChild(el('b', null, name || host));
+    if (name && host !== SCHOOL_HOST) label.appendChild(el('small', null, host));
+    a.appendChild(label);
+    return a;
+  }
+
+  function actionButton(label, content, onClick) {
+    var b = el('button', 'act');
+    b.type = 'button';
+    b.setAttribute('aria-label', label);
+    b.title = label;
+    if (typeof content === 'string') b.textContent = content; else b.appendChild(content);
+    b.addEventListener('click', function () { onClick(b); });
+    return b;
+  }
+
+  // 🔥 and 💯 are just for fun: they stay on this device (nothing is sent) and
+  // a second tap takes one back. The button stays lit, also after a reload. A
+  // tap bursts the emoji right where the finger is, and Thunder reacts in the
+  // header (Thunder alone was too far away, and too small, to notice).
+  function reaction(entry, key, emoji, move) {
+    var b = actionButton(t(key), emoji, function (btn) {
+      entry[key] = !entry[key];
+      store.set('history', state.history);
+      btn.setAttribute('aria-pressed', entry[key] ? 'true' : 'false');
+      if (!entry[key]) return;
+      burst(btn, emoji);
+      act(move);
+    });
+    b.setAttribute('aria-pressed', entry[key] ? 'true' : 'false');
+    return b;
+  }
+
+  // The button pops and a few copies of its emoji float up and fade. Only
+  // transform and opacity move; with reduced motion, the lit button is enough.
+  function burst(btn, emoji) {
+    if (reduceMotion || typeof btn.animate !== 'function') return;
+    btn.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35)', offset: 0.35 }, { transform: 'scale(1)' }],
+                { duration: 380, easing: 'cubic-bezier(.3,1.5,.5,1)' });
+    var r = btn.getBoundingClientRect();
+    for (var i = 0; i < 5; i++) {
+      var s = el('span', 'burst', emoji);
+      s.setAttribute('aria-hidden', 'true');
+      s.style.left = Math.round(r.left + r.width / 2 - 12) + 'px';
+      s.style.top = Math.round(r.top + r.height / 2 - 12) + 'px';
+      document.body.appendChild(s);
+      var dx = (i - 2) * 16 + Math.round(Math.random() * 10 - 5);
+      var dy = -48 - Math.round(Math.random() * 36);
+      var a = s.animate([
+        { transform: 'translate(0, 0) scale(.5)', opacity: 0 },
+        { transform: 'translate(' + Math.round(dx * 0.4) + 'px, ' + Math.round(dy * 0.4) + 'px) scale(1.1)', opacity: 1, offset: 0.3 },
+        { transform: 'translate(' + dx + 'px, ' + dy + 'px) scale(.9)', opacity: 0 }
+      ], { duration: 760 + i * 70, delay: i * 35, easing: 'cubic-bezier(.2,.6,.35,1)', fill: 'backwards' });
+      a.onfinish = a.oncancel = s.remove.bind(s);
+    }
+  }
+
+  function icon(path) {
+    var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    s.setAttribute('viewBox', '0 0 24 24');
+    s.setAttribute('aria-hidden', 'true');
+    var p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('d', path);
+    p.setAttribute('fill', 'none');
+    p.setAttribute('stroke', 'currentColor');
+    p.setAttribute('stroke-width', '2');
+    p.setAttribute('stroke-linecap', 'round');
+    p.setAttribute('stroke-linejoin', 'round');
+    s.appendChild(p);
+    return s;
+  }
+  var ICON_COPY = 'M8 8h11v11H8zM5 16V5h11';
+  var ICON_SHARE = 'M12 3v12M7 8l5-5 5 5M5 14v6h14v-6';
+
+  function addBot(entry, reveal) {
+    var parts = botRow();
+    var bubble = el('div', 'bubble md');
+    bubble.innerHTML = markdown(entry.t);
+    parts.stack.appendChild(bubble);
+
+    if (reveal && !reduceMotion) {
+      Array.prototype.forEach.call(bubble.children, function (child, i) {
+        child.classList.add('reveal');
+        child.style.animationDelay = (i * 110) + 'ms';
+      });
+    }
+
+    if (entry.a === false) {
+      var call = el('a', 'call', '📞 ' + t('callOffice') + ' · ' + OFFICE_PHONE);
+      call.href = 'tel:+1' + OFFICE_PHONE.replace(/\D/g, '');
+      parts.stack.appendChild(call);
+    }
+
+    var related = (entry.s || []).map(function (u, i) { return sourceLink(u, (entry.n || [])[i]); }).filter(Boolean);
+    if (related.length) {
+      var src = el('div', 'sources');
+      src.appendChild(el('span', null, t('related')));
+      related.forEach(function (a) { src.appendChild(a); });
+      parts.stack.appendChild(src);
+    }
+
+    var actions = el('div', 'actions');
+    var up = actionButton(t('helpful'), '👍', function (b) { rate(entry, 'up', b, down); });
+    var down = actionButton(t('notHelpful'), '👎', function (b) { rate(entry, 'down', b, up); });
+    if (entry.rated === 'up') up.setAttribute('aria-pressed', 'true');
+    if (entry.rated === 'down') down.setAttribute('aria-pressed', 'true');
+    actions.appendChild(up);
+    actions.appendChild(down);
+    actions.appendChild(reaction(entry, 'fire', '🔥', 'celebrate'));
+    actions.appendChild(reaction(entry, 'hundred', '💯', 'spin'));
+    actions.appendChild(actionButton(t('copy'), icon(ICON_COPY), function () { copyText(entry.t); }));
+    actions.appendChild(actionButton(t('share'), icon(ICON_SHARE), function () { shareAnswer(entry.t); }));
+    parts.stack.appendChild(actions);
+
+    msgs.appendChild(parts.row);
+    scrollDown(true);
+    if (reveal) talkFor(Math.min(4500, 700 + bubble.children.length * 320 + entry.t.length * 6));
+    return parts.row;
+  }
+
+  // Up to two next questions under the newest answer; tapping one asks it. They're the visitor's
+  // possible next thoughts, so they sit on the visitor's side as dashed thought
+  // clouds with a little trail of thought dots: as plain chips under the answer
+  // they read as if they had been asked already. (Screen readers hear them as a
+  // group named "Suggested questions".) They go when the next question is sent,
+  // so only the newest answer ever has them.
+  function addFollowups(row, list) {
+    var box = el('div', 'next');
+    box.setAttribute('role', 'group');
+    box.setAttribute('aria-label', t('nextLabel'));
+    var shown = row.querySelector('.bubble').children.length;   // after the answer's paragraphs have appeared
+    if (!reduceMotion) box.style.animationDelay = (shown * 110 + 350) + 'ms';
+    list.slice(0, 2).forEach(function (q) {
+      var b = el('button', 'next-chip', q);
+      b.type = 'button';
+      b.addEventListener('click', function () { send(q); });
+      box.appendChild(b);
+    });
+    row.parentNode.insertBefore(box, row.nextSibling);   // a row of its own, right after the answer
+    scrollDown(true);
+  }
+
+  function addNotice(text, retryText, thunderAction) {
+    var parts = botRow();
+    parts.row.classList.add('notice');
+    var bubble = el('div', 'bubble', text);
+    parts.stack.appendChild(bubble);
+    if (retryText) {
+      var b = el('button', 'icon-btn retry', t('retry'));
+      b.type = 'button';
+      b.addEventListener('click', function () {
+        parts.row.remove();
+        send(retryText, true);
+      });
+      bubble.appendChild(document.createElement('br'));
+      bubble.appendChild(b);
+    }
+    msgs.appendChild(parts.row);
+    scrollDown(true);
+    if (thunderAction === 'sleepy') {                  // "recharging": a short nap
+      mood('sleepy');
+      setTimeout(function () { mood('idle'); }, 4000);
+    } else if (thunderAction) {
+      act(thunderAction);
+    }
+  }
+
+  // Only when there are earlier messages on screen. If the visitor's newest
+  // question is still waiting, the line goes above it.
+  function addDivider() {
+    if (!state.history.some(function (e) { return e.r === 'b'; })) return;
+    var last = state.history[state.history.length - 1];
+    if (last && last.r === 'd') return;
+    var line = el('div', 'divider', t('newSession'));
+    if (last && last.r === 'u' && state.sending) {
+      state.history.splice(state.history.length - 1, 0, { r: 'd' });
+      var users = msgs.querySelectorAll('.msg.user');
+      msgs.insertBefore(line, users[users.length - 1] || null);
+    } else {
+      state.history.push({ r: 'd' });
+      msgs.appendChild(line);
+    }
+    store.set('history', state.history.slice(-KEEP));
+  }
+
+  function shuffled(list) {
+    var a = list.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var x = a[i]; a[i] = a[j]; a[j] = x;
+    }
+    return a;
+  }
+
+  // Thunder's "working on it" line changes every 1.7 s, in a random order.
+  // After about 8 s, "Almost there…".
+  function addTyping() {
+    var parts = botRow();
+    parts.row.classList.add('typing');
+    var bubble = el('div', 'bubble');
+    var dots = el('span', 'dots');
+    dots.innerHTML = '<i></i><i></i><i></i>';
+    var lines = shuffled(t('thinking'));
+    var label = el('span', null, lines[0]);
+    bubble.appendChild(dots);
+    bubble.appendChild(label);
+    parts.stack.appendChild(bubble);
+    msgs.appendChild(parts.row);
+    scrollDown(true);
+    var i = 0, ticks = 0;
+    var timer = setInterval(function () {
+      ticks++;
+      if (ticks === 5) { label.textContent = t('almost'); return; }
+      i = (i + 1) % lines.length;
+      label.textContent = lines[i];
+    }, 1700);
+    return { remove: function () { clearInterval(timer); parts.row.remove(); } };
+  }
+
+  function restoreHistory() {
+    if (!state.history.length) return;
+    $('welcome').hidden = true;
+    state.history.forEach(function (e) {
+      if (e.r === 'u') addUser(e.t, e.p);
+      else if (e.r === 'b') addBot(e, false);
+      else if (e.r === 'd') msgs.appendChild(el('div', 'divider', t('newSession')));
+    });
+    scrollDown(false);
+  }
+
+  // ── Toast, copy, share ──────────────────────────────────────────────────
+  var toastTimer;
+  function toast(text, ms, action) {
+    var n = $('toast');
+    n.textContent = text;
+    n.classList.toggle('actionable', !!action);
+    if (action) {                                    // e.g. "Undo"
+      var b = el('button', 'toast-btn', action.label);
+      b.type = 'button';
+      b.addEventListener('click', action.run);
+      n.appendChild(b);
+    }
+    n.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, ms || 1800);
+  }
+  function hideToast() {
+    clearTimeout(toastTimer);
+    $('toast').classList.remove('show', 'actionable');
+  }
+
+  function copyText(text) {
+    var done = function () { toast(t('copied')); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+    } else {
+      fallbackCopy(text);
+      done();
+    }
+  }
+  function fallbackCopy(text) {
+    var ta = el('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) { /* ignore */ }
+    ta.remove();
+  }
+
+  function shareAnswer(text) {
+    var body = text.slice(0, 600) + '\n\n' + t('shareText') + ' ' + PAGE_URL;
+    if (navigator.share) {
+      navigator.share({ title: 'ThunderBot', text: body }).catch(function () { /* cancelled */ });
+    } else {
+      copyText(body);
+    }
+  }
+
+  // ── Talking to the server ───────────────────────────────────────────────
+  function readPass() {
+    try {
+      var p = JSON.parse(sessionStorage.getItem('tb.pass') || 'null');
+      return p && p.exp > Date.now() + 60000 ? p : null;
+    } catch (e) { return null; }
+  }
+  function savePass(p) {
+    state.pass = p;
+    try { sessionStorage.setItem('tb.pass', JSON.stringify(p)); } catch (e) { /* ignore */ }
+  }
+  function clearPass() {
+    state.pass = null;
+    try { sessionStorage.removeItem('tb.pass'); } catch (e) { /* ignore */ }
+  }
+
+  function post(path, body, token) {
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 50000);
+    var headers = { 'Content-Type': 'application/json' };
+    if (token) headers.Authorization = 'Bearer ' + token;
+    return fetch(API + path, {
+      method: 'POST', headers: headers, body: JSON.stringify(body),
+      credentials: 'omit', signal: ctrl ? ctrl.signal : undefined
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        clearTimeout(timer);
+        return { status: res.status, data: data || {}, retryAfter: parseInt(res.headers.get('Retry-After'), 10) || 0 };
+      });
+    }, function (err) {
+      clearTimeout(timer);
+      throw err;
+    });
+  }
+
+  // Get a pass for this visit.
+  function exchange(token) {
+    var body = { lang: state.lang, audience: state.audience };
+    if (token) body.turnstile_token = token;
+    return post('/chat/session', body).then(function (r) {
+      if (r.status !== 200 || !r.data.token) {
+        throw new Error(r.status === 403 ? 'verify' : 'session');
+      }
+      // A new conversation: say so if there are earlier messages on screen.
+      if (state.history.length) addDivider();
+      savePass({ token: r.data.token, exp: Date.now() + (r.data.expires_in || 3600) * 1000 });
+      return r.data.token;
+    });
+  }
+
+  function settle(err, token) {
+    var waiting = state.waiters;
+    state.waiters = [];
+    waiting.forEach(function (w) {
+      clearTimeout(w.timer);
+      if (err) w.reject(err); else w.resolve(token);
+    });
+  }
+
+  function onToken(token) {
+    exchange(token).then(function (pass) { settle(null, pass); }, function (e) { settle(e); });
+  }
+
+  function requestToken() {
+    if (!state.tsReady || !window.turnstile) return;          // onTurnstileLoad retries
+    try {
+      if (state.widgetId == null) {
+        state.widgetId = window.turnstile.render('#tsBox', {
+          sitekey: SITE_KEY,
+          action: 'thunderbot-session',
+          appearance: 'interaction-only',
+          language: state.lang === 'zh' ? 'zh-cn' : state.lang,
+          callback: onToken,
+          'error-callback': function () { settle(new Error('verify')); },
+          'timeout-callback': function () { settle(new Error('verify')); }
+        });
+      } else {
+        window.turnstile.reset(state.widgetId);
+      }
+    } catch (e) {
+      settle(new Error('verify'));
+    }
+  }
+
+  // Resolve with a valid pass, getting a new one if needed.
+  function ensurePass(forceNew) {
+    if (!forceNew && state.pass && state.pass.exp > Date.now() + 60000) return Promise.resolve(state.pass.token);
+    clearPass();
+    if (!SITE_KEY) return Promise.reject(new Error('not-ready'));
+    // Local testing offline.
+    if (LOCAL && state.tsReady === 'failed') return exchange(null);
+    return new Promise(function (resolve, reject) {
+      var w = { resolve: resolve, reject: reject };
+      w.timer = setTimeout(function () {
+        var i = state.waiters.indexOf(w);
+        if (i >= 0) { state.waiters.splice(i, 1); reject(new Error('verify-timeout')); }
+      }, 25000);
+      state.waiters.push(w);
+      if (state.waiters.length === 1) requestToken();
+    });
+  }
+
+  window.onTurnstileLoad = function () {
+    state.tsReady = true;
+    if (state.waiters.length) requestToken();
+    else if (!state.pass) ensurePass().catch(function () { /* the first question will retry */ });
+  };
+
+  // If the conversation was reset, say "New session" instead of carrying on
+  // as if Thunder still remembered.
+  function checkMemory(m) {
+    if (typeof m !== 'number' || !state.pass) return;
+    if (typeof state.pass.memory === 'number' && m < state.pass.memory) addDivider();
+    state.pass.memory = m;
+    savePass(state.pass);
+  }
+
+  function chat(text, token) {
+    return post('/chat', { message: text, lang: state.lang, audience: state.audience }, token);
+  }
+
+  function reactTo(text) {
+    var q = text.toLowerCase();
+    if (/^(thanks|thank you|thx|ty|gracias|muchas gracias)\b|谢谢/.test(q)) act('love');
+    else if (/^(hi|hey|hello|hola|buenas)\b|你好|您好/.test(q)) act('wink');
+  }
+
+  function send(text, isRetry) {
+    text = String(text || '').trim().slice(0, MAX_LEN);
+    if (!text || state.sending) return;
+    if (endPop) endPop();                     // a new question: Thunder flies home
+    Array.prototype.forEach.call(msgs.querySelectorAll('.next'), function (n) { n.remove(); });
+    var ready = pendingNew ? pendingNew.commit() : Promise.resolve();
+    state.sending = true;
+    updateSend();
+    collapseWelcome();
+    if (!isRetry) {
+      addUser(text, state.audience);
+      remember({ r: 'u', t: text, p: state.audience });
+      $('q').value = '';
+      autosize();
+      updateSend();
+    }
+    if (navigator.vibrate) { try { navigator.vibrate(8); } catch (e) { /* ignore */ } }
+    var typing = addTyping();
+    mood('thinking');
+
+    ready.then(function () { return ensurePass(); })
+      .then(function (tok) { return chat(text, tok); })
+      .then(function (r) {
+        if (r.status === 401) return ensurePass(true).then(function (tok) { return chat(text, tok); });
+        return r;
+      })
+      .then(function (r) {
+        typing.remove();
+        mood('idle');
+        var d = r.data;
+        if (r.status === 200 && d.reply) {
+          checkMemory(d.memory);
+          var entry = { r: 'b', t: d.reply, s: d.sources || [], n: d.source_titles || [], id: d.message_id || null,
+                        a: d.answered !== false };
+          remember(entry);
+          var row = addBot(entry, true);
+          if (d.followups && d.followups.length) addFollowups(row, d.followups);
+          reactTo(text);
+          if (d.message_id) react(d, row);
+        } else if (r.status === 429 && r.retryAfter > 600) {
+          addNotice(t('dayLimit'), null, 'sleepy');
+        } else if (r.status === 429) {
+          addNotice(t('rate'), text, 'surprise');
+        } else if (r.status === 503) {
+          addNotice(d.reply || t('recharging'), null, 'sleepy');
+        } else if (r.status === 400 && d.reply) {
+          addNotice(d.reply, null, 'oops');
+        } else if (r.status === 403 || r.status === 401) {
+          addNotice(t('verifyFail'), text, 'oops');
+        } else {
+          addNotice(t('busy'), text, 'oops');
+        }
+      })
+      .catch(function (e) {
+        typing.remove();
+        mood('idle');
+        var m = (e && e.message) || '';
+        if (m === 'not-ready') addNotice(t('notReady'), null, 'oops');
+        else if (m.indexOf('verify') === 0) addNotice(t('verifyFail'), text, 'oops');
+        else addNotice(t('network'), text, 'oops');
+      })
+      .then(function () {
+        state.sending = false;
+        updateSend();
+      });
+  }
+
+  function rate(entry, rating, btn, other) {
+    if (entry.rated) return;
+    entry.rated = rating;
+    store.set('history', state.history);
+    btn.setAttribute('aria-pressed', 'true');
+    other.disabled = true;
+    // The 👎 thanks is longer (it says the question will be read), so it stays up longer.
+    if (rating === 'down') toast(t('thanksDown'), 3500); else toast(t('thanksFeedback'));
+    act(rating === 'up' ? 'love' : 'tilt');
+    if (entry.id && state.pass) {
+      post('/chat/feedback', { message_id: entry.id, rating: rating }, state.pass.token).catch(function () { /* best effort */ });
+    }
+  }
+
+  // Back to the start screen (the conversation stays saved until forgotten).
+  function showStart() {
+    if (endPop) endPop();
+    msgs.textContent = '';
+    $('welcome').hidden = false;
+    $('greet').textContent = greeting();
+    log.scrollTop = 0;
+    if (hero) hero.play('wave');
+  }
+  // Forget the conversation. Resolves once done, so a question asked right
+  // after can't be wiped with it.
+  function forgetConversation() {
+    state.history = [];
+    store.del('history');
+    sincePop = POP_EVERY;
+    if (!state.pass) return Promise.resolve();
+    state.pass.memory = null;
+    savePass(state.pass);
+    return post('/chat/clear', {}, state.pass.token).catch(function () { /* best effort */ });
+  }
+
+  function newChat() {
+    if (pendingNew) pendingNew.cancelUndo();
+    showStart();
+    forgetConversation();
+    closeMenu();
+  }
+
+  // Tapping ThunderBot at the top starts a new chat, like an app's logo. A tap
+  // can be an accident, so for a few seconds "Undo" brings the conversation back.
+  var pendingNew = null;
+  function brandHome() {
+    if (!state.history.length || pendingNew) {      // already at the start
+      if (hero) hero.play('wave');
+      return;
+    }
+    var saved = state.history.slice();
+    showStart();
+    var timer = setTimeout(function () { pendingNew.commit(); }, 6000);
+    pendingNew = {
+      commit: function () {                         // the undo time is over (or a new question came)
+        clearTimeout(timer);
+        pendingNew = null;
+        hideToast();
+        return forgetConversation();
+      },
+      cancelUndo: function () {                     // "New chat" from the menu: forget now, no undo
+        clearTimeout(timer);
+        pendingNew = null;
+        hideToast();
+      }
+    };
+    toast(t('newChatDone'), 6000, { label: t('undo'), run: function () {
+      clearTimeout(timer);
+      pendingNew = null;
+      hideToast();
+      state.history = saved;
+      msgs.textContent = '';
+      restoreHistory();
+    } });
+  }
+  $('brand').addEventListener('click', brandHome);
+
+  // ── Composer ────────────────────────────────────────────────────────────
+  var q = $('q');
+  function autosize() {
+    q.style.height = 'auto';
+    q.style.height = Math.min(q.scrollHeight, 140) + 'px';
+  }
+  function updateSend() {
+    $('send').disabled = state.sending || !q.value.trim();
+  }
+  var lastPoke = 0;
+  q.addEventListener('input', function () {
+    autosize();
+    updateSend();
+    if (Date.now() - lastPoke > 2000) { lastPoke = Date.now(); poke(); }
+  });
+  q.addEventListener('focus', function () { poke(); if (!state.sending) mood('listening'); });
+  q.addEventListener('blur', function () { if (!state.sending) mood('idle'); });
+  q.addEventListener('keydown', function (e) {
+    // Enter sends; Shift+Enter makes a new line. Never send while an input
+    // method (Chinese pinyin, for example) is still composing a word.
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) {
+      e.preventDefault();
+      send(q.value);
+    }
+  });
+  $('ask').addEventListener('submit', function (e) {
+    e.preventDefault();
+    send(q.value);
+  });
+
+  // ── Menu ────────────────────────────────────────────────────────────────
+  var menu = $('menu');
+  function openMenu() {
+    if (typeof menu.showModal === 'function') menu.showModal(); else menu.setAttribute('open', '');
+  }
+  function closeMenu() {
+    if (typeof menu.close === 'function' && menu.open) menu.close(); else menu.removeAttribute('open');
+  }
+  function choice(label, checked, onPick) {
+    var b = el('button', 'chip', label);
+    b.type = 'button';
+    b.setAttribute('role', 'radio');
+    b.setAttribute('aria-checked', String(checked));
+    b.addEventListener('click', onPick);
+    return b;
+  }
+  function renderMenuChoices() {
+    var lr = $('langRow');
+    lr.textContent = '';
+    LANGS.forEach(function (code) {
+      lr.appendChild(choice(I18N[code].name, state.lang === code, function () { setLang(code); }));
+    });
+    var tr = $('themeRow');
+    tr.textContent = '';
+    ['auto', 'light', 'dark'].forEach(function (th) {
+      tr.appendChild(choice(t('themes')[th], state.theme === th, function () {
+        state.theme = th;
+        store.set('theme', th);
+        applyTheme();
+        renderMenuChoices();
+      }));
+    });
+  }
+  $('menuBtn').addEventListener('click', openMenu);
+  $('closeMenu').addEventListener('click', closeMenu);
+  $('newChat').addEventListener('click', newChat);
+  menu.addEventListener('click', function (e) { if (e.target === menu) closeMenu(); });
+  $('langBtn').addEventListener('click', function () {
+    setLang(LANGS[(LANGS.indexOf(state.lang) + 1) % LANGS.length]);
+    toast(t('langNow'));
+    act('wink');
+  });
+  $('shareApp').addEventListener('click', function () {
+    if (navigator.share) navigator.share({ title: 'ThunderBot', text: t('shareText'), url: PAGE_URL }).catch(function () {});
+    else copyText(t('shareText') + ' ' + PAGE_URL);
+  });
+
+  // "Add to home screen": Android/Chrome offer a prompt; iPhone needs instructions.
+  var installEvent = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    installEvent = e;
+    $('install').hidden = false;
+  });
+  $('install').addEventListener('click', function () {
+    if (!installEvent) return;
+    installEvent.prompt();
+    installEvent = null;
+    $('install').hidden = true;
+  });
+  var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+  if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !standalone) $('installHint').hidden = false;
+
+  // ── Keep the composer above the phone keyboard ──────────────────────────
+  var app = $('app');
+  function fit() {
+    if (!window.visualViewport) return;
+    app.style.setProperty('--app-h', window.visualViewport.height + 'px');
+    if (document.activeElement === q) scrollDown(false);
+  }
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', fit);
+    fit();
+  }
+
+  // ── Start ───────────────────────────────────────────────────────────────
+  applyTheme();
+  applyTexts();
+  restoreHistory();
+  updateSend();
+  if (hero && !state.history.length) setTimeout(function () { hero.play('wave'); }, 700);
+  // Local testing offline.
+  if (LOCAL) {
+    setTimeout(function () {
+      if (state.tsReady) return;
+      state.tsReady = 'failed';
+      var waiting = state.waiters;
+      state.waiters = [];
+      waiting.forEach(function (w) { clearTimeout(w.timer); exchange(null).then(w.resolve, w.reject); });
+    }, 4000);
+  }
+})();
