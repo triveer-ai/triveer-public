@@ -185,6 +185,7 @@
         .bar-title { display: block; min-width: 0; flex: 1; }
         .bar-title strong { display: block; font-family: var(--font-display); font-weight: 700; font-size: 1.12rem; letter-spacing: -0.01em; line-height: 1.15; }
         .bar-title span { display: block; color: var(--muted); font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .bar-title span.wrap { white-space: normal; line-height: 1.2; text-wrap: balance; }   /* app.js fitTagline */
         .icon-btn {
             appearance: none; border: 1px solid var(--chip-border); background: var(--chip-bg); color: var(--text);
             min-width: 44px; height: 44px; border-radius: 22px; padding: 0 12px; cursor: pointer;
@@ -216,9 +217,9 @@
         .seg button[aria-checked="true"] { background: var(--chip-on-bg); color: var(--chip-on-text); }
         /* Starter questions: the same dashed thought clouds as the suggested
            questions under an answer, so they read as "tap me to ask". They wrap
-           into a group that fits the screen: nothing to scroll sideways. On a
-           phone, two to a row (a long one takes two lines); wider, they flow. */
-        .chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 560px; padding: 2px 0 6px; }
+           into a centered cluster that fits the screen: nothing to scroll
+           sideways. Three at a time (app.js SHOW_CHIPS). */
+        .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; max-width: 560px; padding: 2px 0 6px; }
         .chip {
             appearance: none; cursor: pointer;
             border: 1px solid var(--chip-border); background: var(--chip-bg); color: var(--chip-text);
@@ -227,8 +228,8 @@
         }
         .chip:active { transform: scale(0.96); }
         .chips .chip {
-            display: flex; align-items: center; justify-content: center; text-align: center;
-            min-width: 0; min-height: 44px; padding: 6px 10px; overflow-wrap: anywhere; text-wrap: balance;
+            display: inline-flex; align-items: center; justify-content: center; text-align: center;
+            max-width: 100%; min-height: 44px; padding: 6px 14px; overflow-wrap: anywhere; text-wrap: balance;
             font: inherit; font-size: 0.84rem; font-weight: 600; line-height: 1.25;
             color: var(--cloud-text); background: var(--cloud-bg); border: 1.5px dashed var(--cloud-border); border-radius: 20px;
             transition: transform .12s ease, background-color .15s ease;
@@ -236,13 +237,9 @@
         }
         .chips .chip:nth-child(2) { animation-delay: 40ms; }
         .chips .chip:nth-child(3) { animation-delay: 80ms; }
-        .chips .chip:nth-child(4) { animation-delay: 120ms; }
-        .chips .chip:nth-child(5) { animation-delay: 160ms; }
-        .chips .chip:nth-child(6) { animation-delay: 200ms; }
         .chips .chip:hover { background: var(--cloud-hover); }
         @media (min-width: 640px) {
-            .chips { display: flex; flex-wrap: wrap; justify-content: center; }
-            .chips .chip { font-size: 0.9rem; padding: 9px 15px; }
+            .chips .chip { font-size: 0.9rem; padding: 9px 16px; }
         }
 
         /* ── Messages ── */
@@ -397,8 +394,12 @@
             .hero { max-height: 14vh; }
             .welcome p { font-size: 0.9rem; line-height: 1.4; }
         }
-        @media (max-width: 400px) {
-            .seg button { padding: 0 10px; font-size: 0.88rem; }
+        /* Phones: the "I'm a…" picker stays on one row, even with the longer
+           Spanish labels (Estudiante / Padre o madre / Maestro/a). */
+        @media (max-width: 420px) {
+            .seg { gap: 2px; }
+            .seg button { padding: 0 8px; gap: 5px; font-size: 0.85rem; }
+            .seg button svg { width: 16px; height: 16px; }
         }
 
         .toast {
@@ -495,8 +496,8 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    <script src="thunder.js?v=2026-11-30-6" defer></script>
-    <script src="app.js?v=2026-11-30-6" defer></script>
+    <script src="thunder.js?v=2026-11-30-8" defer></script>
+    <script src="app.js?v=2026-11-30-8" defer></script>
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad" defer></script>
 </body>
 </html>

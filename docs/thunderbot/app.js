@@ -45,7 +45,7 @@
   var I18N = {
     en: {
       code: 'EN', name: 'English', htmlLang: 'en',
-      tagline: 'Great Hearts Anthem helper',
+      tagline: 'Great Hearts Anthem helper', taglineShort: 'Great Hearts Anthem',
       greet: { morning: 'Hey there, good morning! ☀️', afternoon: 'Hey there! ⚡', evening: 'Hey there, good evening! 🌙', night: 'Hey there, night owl! 🦉' },
       intro: "I'm Thunder ⚡, built just for Great Hearts Anthem. Ask me anything about Anthem: carline, the calendar, dress code, lunch, AP exams and more, day or night.",
       iAm: "I'm a", aud: { student: 'Student', parent: 'Parent', teacher: 'Teacher' },
@@ -67,7 +67,7 @@
       network: "I couldn't reach my brain just now. Check your connection and try again.",
       busy: 'Lots of questions right now! ⚡ Try again in a moment.',
       glitch: 'Oops, something went wrong on my side. Please try again.',
-      code: 'Code',
+      errorCode: 'Code',
       verifyFail: "I couldn't confirm you're a person. Refresh the page and try again.",
       notReady: 'ThunderBot is still getting set up. Please check back soon.',
       recharging: '⚡ ThunderBot is recharging and will be back tomorrow. For anything urgent, call the front office at ' + OFFICE_PHONE + '.',
@@ -88,7 +88,7 @@
     },
     es: {
       code: 'ES', name: 'Español', htmlLang: 'es',
-      tagline: 'Ayudante de Great Hearts Anthem',
+      tagline: 'Ayudante de Great Hearts Anthem', taglineShort: 'Great Hearts Anthem',
       greet: { morning: '¡Hola, buenos días! ☀️', afternoon: '¡Hola, qué tal! ⚡', evening: '¡Hola, buenas noches! 🌙', night: '¡Hola! ¿Aún sin dormir? 🦉' },
       intro: 'Soy Thunder ⚡, creado especialmente para Great Hearts Anthem. Pregúntame lo que quieras sobre Anthem: la fila de autos, el calendario, el uniforme, el almuerzo, los exámenes AP y más, de día o de noche.',
       iAm: 'Soy', aud: { student: 'Estudiante', parent: 'Padre o madre', teacher: 'Maestro/a' },
@@ -109,7 +109,7 @@
       network: 'No pude conectarme. Revisa tu conexión e inténtalo de nuevo.',
       busy: '¡Muchas preguntas ahora mismo! ⚡ Inténtalo de nuevo en un momento.',
       glitch: 'Uy, algo salió mal de mi lado. Inténtalo de nuevo.',
-      code: 'Código',
+      errorCode: 'Código',
       verifyFail: 'No pude confirmar que eres una persona. Recarga la página e inténtalo de nuevo.',
       notReady: 'ThunderBot se está preparando. Vuelve pronto.',
       recharging: '⚡ ThunderBot se está recargando y vuelve mañana. Si es urgente, llama a la oficina al ' + OFFICE_PHONE + '.',
@@ -130,7 +130,7 @@
     },
     zh: {
       code: '中文', name: '简体中文', htmlLang: 'zh-Hans',
-      tagline: 'Great Hearts Anthem 小助手',
+      tagline: 'Great Hearts Anthem 小助手', taglineShort: 'Great Hearts Anthem',
       greet: { morning: '嗨，早上好！☀️', afternoon: '嗨，你好！⚡', evening: '嗨，晚上好！🌙', night: '嗨，夜猫子！🦉' },
       intro: '我是 Thunder ⚡，专为 Great Hearts Anthem 打造。关于 Anthem 的任何问题都可以问我：接送车道、校历、着装要求、午餐、AP 考试等等，白天晚上都在。',
       iAm: '我是', aud: { student: '学生', parent: '家长', teacher: '老师' },
@@ -151,7 +151,7 @@
       network: '暂时连接不上。请检查网络后再试。',
       busy: '现在提问的人太多啦！⚡ 请稍后再试。',
       glitch: '哎呀，我这边出了点问题，请再试一次。',
-      code: '代码',
+      errorCode: '代码',
       verifyFail: '无法确认你是真人。请刷新页面后再试。',
       notReady: 'ThunderBot 正在准备中，请稍后再来。',
       recharging: '⚡ ThunderBot 正在充电，明天回来。如有急事，请致电学校前台：' + OFFICE_PHONE + '。',
@@ -340,10 +340,33 @@
     return h < 5 ? g.night : h < 12 ? g.morning : h < 17 ? g.afternoon : h < 22 ? g.evening : g.night;
   }
 
+  // The line under "ThunderBot" at the top: the whole tagline when it fits,
+  // else just the school's name ("helper" is what ThunderBot already says).
+  // Measured, not guessed from the screen width: the Spanish tagline needs a
+  // wider screen than the English one. If even the name doesn't fit (a very
+  // narrow screen, or big text), it wraps to a second line instead of being
+  // cut off with "…".
+  function fitTagline() {
+    var line = $('tagline'), L = I18N[state.lang];
+    line.classList.remove('wrap');
+    line.textContent = L.tagline;
+    if (line.scrollWidth <= line.clientWidth + 1) return;
+    line.textContent = L.taglineShort;
+    if (line.scrollWidth > line.clientWidth + 1) line.classList.add('wrap');
+  }
+  var taglineQueued = false;
+  window.addEventListener('resize', function () {
+    if (taglineQueued) return;
+    taglineQueued = true;
+    requestAnimationFrame(function () { taglineQueued = false; fitTagline(); });
+  });
+  // The page's fonts can arrive after the first measurement, a little wider or narrower.
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitTagline(); });
+
   function applyTexts() {
     var L = I18N[state.lang];
     document.documentElement.lang = L.htmlLang;
-    $('tagline').textContent = L.tagline;
+    fitTagline();
     $('langBtn').textContent = L.code;
     $('langBtn').setAttribute('aria-label', L.code + ', ' + L.language + ': ' + L.name);
     $('menuBtn').setAttribute('aria-label', L.menu);
@@ -410,10 +433,23 @@
     });
   }
 
+  // Three of each list's six starter questions, picked at random once per
+  // visit for each "I'm a…" choice, so a returning visitor sees others. The
+  // pick is kept when the language changes: the lists are translations of
+  // each other, in the same order.
+  var SHOW_CHIPS = 3;
+  var chipPick = {};
   function renderChips() {
     var box = $('chips');
     box.textContent = '';
-    t('chips')[state.audience].forEach(function (q) {
+    var list = t('chips')[state.audience];
+    if (!chipPick[state.audience]) {
+      chipPick[state.audience] = shuffled(list.map(function (q, i) { return i; }))
+        .slice(0, SHOW_CHIPS).sort(function (a, b) { return a - b; });
+    }
+    chipPick[state.audience].forEach(function (i) {
+      var q = list[i];
+      if (!q) return;
       var b = el('button', 'chip', q);
       b.type = 'button';
       b.addEventListener('click', function () { send(q); });
@@ -694,7 +730,7 @@
     parts.row.classList.add('notice');
     var bubble = el('div', 'bubble', text);
     parts.stack.appendChild(bubble);
-    if (code) bubble.appendChild(el('small', 'code', t('code') + ' ' + code));
+    if (code) bubble.appendChild(el('small', 'code', t('errorCode') + ' ' + code));
     if (retryText) {
       var b = el('button', 'icon-btn retry', t('retry'));
       b.type = 'button';
