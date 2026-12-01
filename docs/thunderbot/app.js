@@ -918,6 +918,26 @@
     try { sessionStorage.removeItem('tb.pass'); } catch (e) { /* ignore */ }
   }
 
+  // Failures the server never saw: a question that got no answer at all (no
+  // connection, our 50-second wait, the person check) left nothing in its logs.
+  // We keep the short code the visitor was shown (never any text), and send the
+  // codes with the next question that gets through, so the usage report can
+  // count them. Kept for this tab only, at most 10.
+  var fails = (function () {
+    try {
+      var f = JSON.parse(sessionStorage.getItem('tb.fails') || '[]');
+      return Array.isArray(f) ? f.slice(-10) : [];
+    } catch (e) { return []; }
+  })();
+  function saveFails() {
+    try { sessionStorage.setItem('tb.fails', JSON.stringify(fails)); } catch (e) { /* ignore */ }
+  }
+  function noteFailure(code) {
+    fails.push(code);
+    if (fails.length > 10) fails.shift();
+    saveFails();
+  }
+
   // A request that gets no answer at all (the phone dropped it: a connection
   // the network had quietly closed, a switch between Wi-Fi and cellular, the
   // phone waking up) is tried once more, a moment later, on a fresh connection.
@@ -936,6 +956,8 @@
       method: 'POST', headers: headers, body: JSON.stringify(body),
       credentials: 'omit', signal: ctrl ? ctrl.signal : undefined
     }).then(function (res) {
+      // The retry saved a dropped request: worth counting (D1 = getting a pass, D2 = a question).
+      if (isRetry) noteFailure(path === '/chat' ? 'D2' : 'D1');
       return res.json().catch(function () { return {}; }).then(function (data) {
         clearTimeout(timer);
         return { status: res.status, data: data || {}, retryAfter: parseInt(res.headers.get('Retry-After'), 10) || 0 };
@@ -1034,7 +1056,18 @@
   }
 
   function chat(text, token) {
-    return post('/chat', { message: text, lang: state.lang, audience: state.audience }, token);
+    var body = { message: text, lang: state.lang, audience: state.audience };
+    var sent = fails.length;
+    if (sent) body.client_errors = fails.slice();
+    return post('/chat', body, token).then(function (r) {
+      // The server reads the codes once it has let the request in: anything but a
+      // refused pass (401), a wrong origin (403), a rate limit (429) or a bad request.
+      if (sent && (r.status < 400 || r.status >= 500)) {
+        fails.splice(0, sent);
+        saveFails();
+      }
+      return r;
+    });
   }
 
   function reactTo(text) {
@@ -1110,15 +1143,17 @@
         // 50 seconds, S = the server refused a pass, P = a mistake on this page.
         var m = (e && e.message) || '';
         var step = e && e.path === '/chat' ? '2' : '1';
-        if (m === 'not-ready') addNotice(t('notReady'), null, 'oops');
-        else if (m.indexOf('verify') === 0) addNotice(t('verifyFail'), text, 'oops', 'V');
-        else if (m === 'network') addNotice(t('network'), text, 'oops', 'N' + step);
-        else if (m === 'timeout') addNotice(t('network'), text, 'oops', 'T' + step);
-        else if (m === 'session') addNotice(t('busy'), text, 'oops', 'S');
+        var code;
+        if (m === 'not-ready') { addNotice(t('notReady'), null, 'oops'); code = 'R'; }
+        else if (m.indexOf('verify') === 0) addNotice(t('verifyFail'), text, 'oops', code = 'V');
+        else if (m === 'network') addNotice(t('network'), text, 'oops', code = 'N' + step);
+        else if (m === 'timeout') addNotice(t('network'), text, 'oops', code = 'T' + step);
+        else if (m === 'session') addNotice(t('busy'), text, 'oops', code = 'S');
         else {
           if (window.console && console.error) console.error(e);
-          addNotice(t('glitch'), text, 'oops', 'P');
+          addNotice(t('glitch'), text, 'oops', code = 'P');
         }
+        noteFailure(code);    // sent with the next question that gets through (see chat())
       })
       .then(function () {
         state.sending = false;
