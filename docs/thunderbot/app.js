@@ -23,8 +23,8 @@
   var MAX_LEN = 1000;
   var KEEP = 40;                    // messages remembered on this device
   var SCHOOL_HOST = 'anthem.greatheartsamerica.org';   // "Related pages" from here show no site name
-  var POP_EVERY = 3;                // Thunder pops out at most once every 3 answers...
-  var POP_MS = 4000;                // ...for about 4 seconds
+  var POP_EVERY = 1;                // Thunder pops out after every answer...
+  var POP_MS = 3500;                // ...for about 3 seconds, then flies back into the logo
   // The "I'm a…" choices, drawn as icons (the same on every phone, unlike emoji):
   // a graduation cap with a lightning-bolt tassel, a grown-up and a child with a
   // heart, a board with a check. Lines take the text color; the accent is bolt
@@ -227,11 +227,14 @@
   function talkFor(ms) { thunders().forEach(function (x) { x.talk(ms); }); }
 
   // ── Thunder reacts to answers ───────────────────────────────────────────
-  // Thunder reacts to each answer in the header; at most
-  // once every POP_EVERY answers he also pops out of the header, full size,
-  // into empty space beside or below the answer for about POP_MS, then flies
-  // back. Never over the answer, never while a phone's keyboard is up, never
-  // with reduced motion, and never for a worried visitor (wellbeing: calm).
+  // After an answer Thunder pops out of the logo at the top, bigger, shows how
+  // it went (a happy move picked by the answer's topic, or an apologetic shrug
+  // when the school's pages didn't have it) for about POP_MS, then flies back.
+  // He lands in empty space beside or below the answer; a phone rarely has
+  // any, so there he stands on the right end of the top bar instead. Never
+  // over the answer, never while a phone's keyboard is up (send() puts it
+  // away), never with reduced motion (he reacts in the logo instead), and
+  // never for a worried visitor (wellbeing: calm).
   var REACTIONS = { events: 'celebrate', athletics: 'celebrate', lunch: 'yum', dress_code: 'proud',
                     academics: 'aha', ap_clep: 'aha', enrollment: 'welcome', clubs: 'dance' };
   var THEN = { celebrate: 'happy', shrug: 'tilt', yum: 'happy', proud: 'wink', aha: 'nod', welcome: 'wave',
@@ -252,8 +255,12 @@
     return document.activeElement === q || !!(vv && vv.height < window.innerHeight * 0.75);
   }
 
-  // Empty space that doesn't touch the newest answer: beside the conversation
-  // on wide screens, else below the answer, above the composer. null if none.
+  // Where Thunder lands without covering the newest answer: beside the
+  // conversation on wide screens, else in empty space below the answer (and
+  // below its suggested questions), above the composer. A phone's screen is
+  // usually full, so there he stands on the right end of the top bar, over
+  // the language and menu buttons (they still work through him: the pop-out
+  // ignores taps), reaching a little way down into the chat.
   function popSpot(row) {
     var bar = document.querySelector('.bar').getBoundingClientRect();
     var comp = document.querySelector('.composer').getBoundingClientRect();
@@ -263,9 +270,12 @@
     var y = Math.min(Math.max(r.top, bar.bottom + 8), comp.top - h - 8);
     if (window.innerWidth - col.right >= w + 32) return { x: col.right + 16, y: y, w: w, h: h };
     if (col.left >= w + 32) return { x: col.left - w - 16, y: y, w: w, h: h };
-    var room = comp.top - r.bottom - 12;
-    if (room >= h) return { x: col.right - w, y: r.bottom + 6 + (room - h) / 2, w: w, h: h };
-    return null;
+    var after = row.nextElementSibling;
+    var bottom = after && after.classList.contains('next') ? after.getBoundingClientRect().bottom : r.bottom;
+    var room = comp.top - bottom - 12;
+    if (room >= h) return { x: col.right - w, y: bottom + 6 + (room - h) / 2, w: w, h: h };
+    var pw = 104, ph = pw * 400 / 360;
+    return { x: bar.right - pw - 6, y: bar.top + 8, w: pw, h: ph };   // + 8: room for the shrug's "?" above his head
   }
 
   function popOut(name, row) {
@@ -314,7 +324,7 @@
 
   function react(d, row) {
     var name = reactionFor(d);
-    // POP_EVERY 3: a pop-out, two answers without, then the third may pop again (answers 1, 4, 7…).
+    // POP_EVERY 1: every answer may pop (with 3: answers 1, 4, 7…).
     var mayPop = name !== 'caring' && sincePop >= POP_EVERY - 1 && !reduceMotion && !document.hidden && !keyboardOpen() && !endPop;
     if (!mayPop) {
       sincePop++;
@@ -1021,6 +1031,9 @@
       $('q').value = '';
       autosize();
       updateSend();
+      // On a phone, put the keyboard away: the answer gets the whole screen,
+      // and Thunder room to pop out and react. Tapping the box brings it back.
+      if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) $('q').blur();
     }
     if (navigator.vibrate) { try { navigator.vibrate(8); } catch (e) { /* ignore */ } }
     var typing = addTyping();
