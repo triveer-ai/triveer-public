@@ -943,13 +943,20 @@
   // phone waking up) is tried once more, a moment later, on a fresh connection.
   // Phones don't retry a POST by themselves, and the server never even saw
   // these, so without the retry the visitor got "couldn't reach my brain"
-  // although everything was up. Not after our own 50-second limit: the server
-  // may still be working on that one. A failure that remains is labelled
-  // 'network' or 'timeout', so the message (and its code) says what happened.
+  // although everything was up. So is a request still unanswered after 25
+  // seconds (TRY_MS): answers take 2 to 4 seconds (the slowest in a day of
+  // use: 13), and a request lost in a switch from Wi-Fi to cellular can hang
+  // until we give up. Two of those reached the server only when the
+  // visitor asked again, after 50 seconds each (December 2026). Both tries
+  // together stay within our 50 seconds; now and then the server was only slow
+  // and answers both, and the page shows the second answer. A failure that
+  // remains is labelled 'network' or 'timeout', so the message (and its code)
+  // says what happened.
+  var TRY_MS = 25000;
   function post(path, body, token, isRetry) {
     var ctrl = window.AbortController ? new AbortController() : null;
     var timedOut = false;
-    var timer = setTimeout(function () { timedOut = true; if (ctrl) ctrl.abort(); }, 50000);
+    var timer = setTimeout(function () { timedOut = true; if (ctrl) ctrl.abort(); }, ctrl ? TRY_MS : 50000);
     var headers = { 'Content-Type': 'application/json' };
     if (token) headers.Authorization = 'Bearer ' + token;
     return fetch(API + path, {
@@ -964,8 +971,8 @@
       });
     }, function () {
       clearTimeout(timer);
-      if (!timedOut && !isRetry) {
-        return new Promise(function (r) { setTimeout(r, 700); }).then(function () { return post(path, body, token, true); });
+      if (!isRetry) {      // dropped: a moment later; unanswered for 25 seconds: right away
+        return new Promise(function (r) { setTimeout(r, timedOut ? 0 : 700); }).then(function () { return post(path, body, token, true); });
       }
       var e = new Error(timedOut ? 'timeout' : 'network');
       e.path = path;
@@ -998,6 +1005,12 @@
   }
 
   function onToken(token) {
+    // Only for a pass someone is waiting for. Left to itself, the person check
+    // renewed its token every five minutes and each new token was swapped for a
+    // new pass: a new conversation every five minutes (Thunder forgot the
+    // earlier messages), and on a school's one Wi-Fi address, a request per open
+    // tab every five minutes (one tab left open overnight made 88).
+    if (!state.waiters.length) return;
     exchange(token).then(function (pass) { settle(null, pass); }, function (e) { settle(e); });
   }
 
@@ -1009,6 +1022,8 @@
           sitekey: SITE_KEY,
           action: 'thunderbot-session',
           appearance: 'interaction-only',
+          // A token is asked for when a pass is needed (requestToken), never renewed on its own (see onToken).
+          'refresh-expired': 'never',
           language: state.lang === 'zh' ? 'zh-cn' : state.lang,
           callback: onToken,
           'error-callback': function () { settle(new Error('verify')); },
