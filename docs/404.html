@@ -8,10 +8,11 @@
     <meta name="theme-color" content="#0D1117">
     <meta name="robots" content="noindex">
     <script>
-        // Addresses are case-sensitive here: send /KAID, /ThinQr, /ThunderBot (any case, with or without the slash) to the real page.
+        // Addresses are case-sensitive here: send /Human-Dojo, /HumanDojo, /ThinQr, /ThunderBot (any case, with or without the slash) to the real page.
+        // /kaid (an older address) goes to Human Dojo too.
         (function () {
             var p = location.pathname.toLowerCase().replace(/\/+$/, '');
-            var pages = { '/kaid': '/kaid/', '/thinqr': '/thinqr/', '/thinqr/mindtype': '/thinqr/mindtype/', '/thunderbot': '/thunderbot/' };
+            var pages = { '/kaid': '/human-dojo/', '/human-dojo': '/human-dojo/', '/humandojo': '/human-dojo/', '/thinqr': '/thinqr/', '/thinqr/mindtype': '/thinqr/mindtype/', '/thunderbot': '/thunderbot/' };
             if (pages[p] && pages[p] !== location.pathname) location.replace(pages[p] + location.hash);
         })();
     </script>
@@ -50,12 +51,14 @@
         <p>The page you were looking for doesn't exist or has moved. Let's get you back to something useful.</p>
         <a href="/" class="btn">🏠 Back to Home</a>
         <div class="links">
-            <a href="/kaid/">KAID</a>
+            <a href="/human-dojo/">Human Dojo</a>
             <a href="/thinqr/">ThinQr</a>
             <a href="/thunderbot/">ThunderBot</a>
-            <a href="/privacy.html">Privacy</a>
-            <a href="/terms.html">Terms</a>
+            <a href="/privacy.html">Privacy Policy</a>
+            <a href="/terms.html">Terms of Service</a>
             <a href="mailto:hello@triveer.ai">Contact</a>
+            <a href="/human-dojo/#feedback">Feature Request / Feedback</a>
+            <a href="/human-dojo/#issue">Raise Issue</a>
         </div>
     </div>
 </body>

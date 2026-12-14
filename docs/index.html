@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
     <title>TriVeer.AI · Smarter apps. Sharper humans.</title>
-    <meta name="description" content="TriVeer.AI builds intelligent apps that help curious minds thrive in the age of AI: KAID builds the human skills kids need, ThinQr sharpens how you think and lead, and ThunderBot answers school questions in a flash. No ads, and we never sell your data.">
+    <meta name="description" content="TriVeer.AI builds intelligent apps that help curious minds thrive in the age of AI: Human Dojo builds the human skills kids need, ThinQr sharpens how you think and lead, and ThunderBot answers school questions in a flash. No ads, and we never sell your data.">
     <link rel="canonical" href="https://triveer.ai/">
     <link rel="icon" type="image/png" href="assets/home/triveer-logo-160.png">
     <link rel="apple-touch-icon" href="assets/home/triveer-logo-160.png">
@@ -13,14 +13,14 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://triveer.ai/">
     <meta property="og:title" content="TriVeer.AI · Smarter apps. Sharper humans.">
-    <meta property="og:description" content="Intelligent apps that help curious minds thrive in the age of AI: KAID for kids, ThinQr for how you think and lead, ThunderBot for school families.">
-    <meta property="og:image" content="https://triveer.ai/assets/home/og-1200x630.jpg?v=2">
+    <meta property="og:description" content="Intelligent apps that help curious minds thrive in the age of AI: Human Dojo for kids, ThinQr for how you think and lead, ThunderBot for school families.">
+    <meta property="og:image" content="https://triveer.ai/assets/home/og-1200x630.jpg?v=3">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="TriVeer.AI · Smarter apps. Sharper humans.">
-    <meta name="twitter:description" content="Intelligent apps that help curious minds thrive in the age of AI: KAID for kids, ThinQr for how you think and lead, ThunderBot for school families.">
-    <meta name="twitter:image" content="https://triveer.ai/assets/home/og-1200x630.jpg?v=2">
+    <meta name="twitter:description" content="Intelligent apps that help curious minds thrive in the age of AI: Human Dojo for kids, ThinQr for how you think and lead, ThunderBot for school families.">
+    <meta name="twitter:image" content="https://triveer.ai/assets/home/og-1200x630.jpg?v=3">
     <link rel="preload" href="assets/fonts/spacegrotesk-var-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin>
     <script type="application/ld+json">
@@ -35,10 +35,18 @@
     }
     </script>
     <script>
-        // Old links to the KAID page (triveer.ai/#pro and friends) now live at /kaid/.
+        // Old links to the app's page (triveer.ai/#pro and friends) now live at /human-dojo/.
         (function () {
             var old = ['#why', '#how', '#skills', '#adventures', '#preview', '#pro', '#safety', '#waitlist', '#feedback', '#issue', '#celebration'];
-            if (old.indexOf(location.hash) !== -1) location.replace('kaid/' + location.hash);
+            if (old.indexOf(location.hash) !== -1) location.replace('human-dojo/' + location.hash);
+            // An old #kaid link still lands on the Human Dojo section.
+            if (location.hash === '#kaid') {
+                history.replaceState(null, '', '#human-dojo');
+                document.addEventListener('DOMContentLoaded', function () {
+                    var t = document.getElementById('human-dojo');
+                    if (t) t.scrollIntoView();
+                });
+            }
             // Never inside another site's frame.
             if (window.top !== window.self) { try { window.top.location.replace(location.href); } catch (e) {} }
         })();
@@ -54,8 +62,8 @@
             --text: #EEF1FA;
             --muted: #A3ABC6;
             --line: rgba(255, 255, 255, 0.09);
-            --kaid: #00F7FF;
-            --kaid-2: #FF40A6;
+            --dojo: #00F7FF;
+            --dojo-2: #FF40A6;
             --thinqr: #A29BFE;
             --thinqr-2: #6C5CE7;
             --bolt: #FFD23F;
@@ -105,9 +113,9 @@
             border-radius: 999px; filter: blur(40px); opacity: 0; transform-origin: 50% 100%;
             animation: rise 1.6s cubic-bezier(.2, .7, .2, 1) forwards, breathe 9s ease-in-out 1.6s infinite;
         }
-        .beam.b1 { left: 8%;  background: linear-gradient(to top, transparent, var(--kaid) 45%, transparent); --tilt: -16deg; }
+        .beam.b1 { left: 8%;  background: linear-gradient(to top, transparent, var(--dojo) 45%, transparent); --tilt: -16deg; }
         .beam.b2 { left: 44%; background: linear-gradient(to top, transparent, var(--bolt) 45%, transparent); --tilt: -4deg; animation-delay: .18s, 1.8s; }
-        .beam.b3 { left: 76%; background: linear-gradient(to top, transparent, var(--thinqr-2) 40%, var(--kaid-2) 70%, transparent); --tilt: 14deg; animation-delay: .36s, 2s; }
+        .beam.b3 { left: 76%; background: linear-gradient(to top, transparent, var(--thinqr-2) 40%, var(--dojo-2) 70%, transparent); --tilt: 14deg; animation-delay: .36s, 2s; }
         @keyframes rise { from { opacity: 0; transform: rotate(var(--tilt)) translateY(30%) scaleY(.6); } to { opacity: .5; transform: rotate(var(--tilt)) translateY(0) scaleY(1); } }
         @keyframes breathe { 0%, 100% { opacity: .5; } 50% { opacity: .3; } }
         .grain { position: absolute; inset: 0; z-index: -1; background: radial-gradient(80% 60% at 50% 0%, rgba(20, 26, 48, 0.0), var(--ink) 92%); }
@@ -117,14 +125,14 @@
             margin: 0; font-family: var(--display); font-weight: 750; letter-spacing: -0.045em; line-height: 0.98;
             font-size: clamp(2.7rem, 9vw, 5.6rem); text-wrap: balance;
         }
-        .hero h1 .tri { background: linear-gradient(100deg, var(--kaid) 0%, var(--bolt) 50%, var(--kaid-2) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .hero h1 .tri { background: linear-gradient(100deg, var(--dojo) 0%, var(--bolt) 50%, var(--dojo-2) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
         .hero-sub { margin: 22px auto 0; max-width: 60ch; color: var(--muted); font-size: clamp(1.02rem, 2.2vw, 1.2rem); text-wrap: pretty; }
         .hero-sub b { color: var(--text); font-weight: 600; }
 
         /* ── The three product panels ── */
         .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: clamp(40px, 6vw, 64px); }
         .card {
-            --c: var(--kaid); --mx: 50%; --my: 0%;
+            --c: var(--dojo); --mx: 50%; --my: 0%;
             position: relative; display: flex; flex-direction: column; min-width: 0; overflow: hidden;
             border-radius: 28px; padding: 26px 24px 0; text-decoration: none; color: var(--text);
             background:
@@ -137,7 +145,7 @@
         }
         .card.thinqr { --c: var(--thinqr); animation-delay: .55s; }
         .card.thunder { --c: var(--bolt); animation-delay: .7s; }
-        .card.kaid { animation-delay: .4s; }
+        .card.dojo { animation-delay: .4s; }
         @keyframes card-in { to { opacity: 1; transform: none; } }
         .card:hover { border-color: color-mix(in srgb, var(--c) 55%, transparent); }
         .card-top { display: flex; align-items: center; gap: 12px; }
@@ -201,8 +209,8 @@
         .shots .phone + .phone { transform: rotate(5deg); }
         .glow { position: absolute; inset: 10% 15%; z-index: -1; background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 32%, transparent), transparent); filter: blur(30px); }
 
-        #kaid { --c: var(--kaid); }
-        #kaid h2 em { font-style: normal; background: linear-gradient(90deg, var(--kaid), var(--kaid-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        #human-dojo { --c: var(--dojo); }
+        #human-dojo h2 em { font-style: normal; background: linear-gradient(90deg, var(--dojo), var(--dojo-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
         .skills { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 0; padding: 0; list-style: none; }
         .skills li { padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.03); }
 
@@ -273,7 +281,7 @@
                 <b>TriVeer<span>.AI</span></b>
             </a>
             <ul class="nav-links">
-                <li><a href="#kaid"><img src="assets/home/kaid-logo-160.png" alt="" width="22" height="22"><span class="label">KAID</span></a></li>
+                <li><a href="#human-dojo"><img src="assets/home/human-dojo-logo-160.png" alt="" width="22" height="22"><span class="label">Human Dojo</span></a></li>
                 <li><a href="#thinqr"><img src="thinqr/assets/thinqr-logo-200.png" alt="" width="22" height="22"><span class="label">ThinQr</span></a></li>
                 <li><a href="#thunderbot"><img src="thunderbot/assets/icon-192.png?v=2" alt="" width="22" height="22"><span class="label">ThunderBot</span></a></li>
                 <li><a class="contact" href="#hello">Contact</a></li>
@@ -288,18 +296,18 @@
             <div class="wrap">
                 <div class="hero-copy">
                     <h1 id="hero-title">Smarter apps. <span class="tri">Sharper humans.</span></h1>
-                    <p class="hero-sub">TriVeer builds intelligent apps that help curious minds thrive in the age of AI. <b>KAID</b> builds the human skills kids need in the AI era. <b>ThinQr</b> sharpens how you think and lead in a workplace full of AI. <b>ThunderBot</b> answers school questions in a flash, making school life easier for parents, students and staff. No ads, and we never sell your data.</p>
+                    <p class="hero-sub">TriVeer builds intelligent apps that help curious minds thrive in the age of AI. <b>Human Dojo</b> builds the human skills kids need in the AI age. <b>ThinQr</b> sharpens how you think and lead in a workplace full of AI. <b>ThunderBot</b> answers school questions in a flash, making school life easier for parents, students and staff. No ads, and we never sell your data.</p>
                 </div>
 
                 <div class="trio">
-                    <a class="card kaid" href="kaid/">
+                    <a class="card dojo" href="human-dojo/">
                         <div class="card-top">
-                            <img src="assets/home/kaid-logo-160.png" alt="" width="52" height="52">
-                            <div><h2>KAID</h2><p class="for">Kids AI Dojo · ages 8+</p></div>
+                            <img src="assets/home/human-dojo-logo-160.png" alt="" width="52" height="52">
+                            <div><h2>Human Dojo</h2><p class="for">Kids Life Skills · ages 8+</p></div>
                         </div>
-                        <p class="pitch">108 role-play adventures that train critical thinking, empathy, creativity and six more human skills.</p>
+                        <p class="pitch">108 monster-battle adventures that train critical thinking, emotional regulation, creativity and six more human skills.</p>
                         <span class="status"><i></i>On the App Store now</span>
-                        <div class="phone"><img src="assets/home/kaid-welcome.webp" alt="KAID welcome screen: Kids Artificial Intelligence Dojo" width="560" height="1214"></div>
+                        <div class="phone"><img src="assets/home/human-dojo-welcome.webp" alt="Human Dojo welcome screen: Earn your black belt in being human." width="560" height="1214"></div>
                         <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
                     </a>
                     <a class="card thinqr" href="thinqr/">
@@ -326,31 +334,31 @@
             </div>
         </section>
 
-        <section class="product" id="kaid" aria-labelledby="kaid-title">
+        <section class="product" id="human-dojo" aria-labelledby="human-dojo-title">
             <div class="wrap">
                 <div class="copy">
-                    <div class="kicker"><img src="assets/home/kaid-logo-160.png" alt="" width="40" height="40">KAID · Kids AI Dojo</div>
-                    <h2 id="kaid-title">Master the human skills <em>AI can never replace.</em></h2>
-                    <p class="lead">Kids step into real-life scenarios, choose what to say and do, and get instant feedback from nine skill coaches. They earn belts, stars and wisdom cards along the way, and every bit of progress stays on the device.</p>
+                    <div class="kicker"><img src="assets/home/human-dojo-logo-160.png" alt="" width="40" height="40">Human Dojo · Kids Life Skills</div>
+                    <h2 id="human-dojo-title">Earn your black belt <em>in being human.</em></h2>
+                    <p class="lead">Kids read a real-life scenario, pick the best of four answers, and their hero strikes a cartoon monster: the better the answer, the bigger the hit. Nine skill coaches read every scenario aloud and explain every answer kindly. Kids earn belts, stars and Wisdom Cards along the way, and every bit of progress stays on the device.</p>
                     <ul class="skills" aria-label="The nine skills">
                         <li>Critical thinking</li><li>Emotional regulation</li><li>Growth mindset</li><li>Creativity</li><li>Communication</li><li>Collaboration</li><li>Digital literacy</li><li>Ethical reasoning</li><li>Inquiry</li>
                     </ul>
                     <ul class="facts">
                         <li><b>108</b><span>adventures</span></li>
-                        <li><b>1,080</b><span>quiz rounds</span></li>
+                        <li><b>1,080</b><span>battle rounds</span></li>
                         <li><b>27</b><span>free to start</span></li>
                         <li><b>$3.99</b><span>one-time Pro, Family Sharing</span></li>
                     </ul>
                     <div class="ctas">
-                        <a class="btn solid" href="https://apps.apple.com/us/app/kaid-kids-ai-dojo/id6759269799">Download on the App Store</a>
-                        <a class="btn ghost" href="kaid/">Explore KAID</a>
+                        <a class="btn solid" href="https://apps.apple.com/us/app/human-dojo-kids-life-skills/id6759269799">Download on the App Store</a>
+                        <a class="btn ghost" href="human-dojo/">Explore Human Dojo</a>
                     </div>
                     <p class="note">iPhone and iPad. No ads, no data collected from your child, parental gate on every setting and link.</p>
                 </div>
                 <div class="shots">
                     <div class="glow" aria-hidden="true"></div>
-                    <div class="phone"><img src="assets/home/kaid-welcome.webp" alt="KAID welcome screen" width="560" height="1214" loading="lazy" decoding="async"></div>
-                    <div class="phone"><img src="assets/home/kaid-roleplay.webp" alt="A KAID role-play adventure with a bonus-stars combo" width="560" height="1212" loading="lazy" decoding="async"></div>
+                    <div class="phone"><img src="assets/home/human-dojo-welcome.webp" alt="Human Dojo welcome screen: Earn your black belt in being human." width="560" height="1214" loading="lazy" decoding="async"></div>
+                    <div class="phone"><img src="assets/home/human-dojo-battle.webp" alt="A Human Dojo battle: the hero lands a CRIT on a cartoon monster" width="560" height="1212" loading="lazy" decoding="async"></div>
                 </div>
             </div>
         </section>
@@ -416,9 +424,9 @@
             <div class="wrap">
                 <h2 id="promise-title">The same promise in every app.</h2>
                 <div class="promise-grid">
-                    <div style="--pc: var(--kaid)"><h3>No ads. Ever.</h3><p>Nothing to click away from, nothing selling to your kids.</p></div>
+                    <div style="--pc: var(--dojo)"><h3>No ads. Ever.</h3><p>Nothing to click away from, nothing selling to your kids.</p></div>
                     <div style="--pc: var(--bolt)"><h3>Your data is yours</h3><p>We don't sell it or use it for advertising. Most of it never leaves your device.</p></div>
-                    <div style="--pc: var(--kaid-2)"><h3>Built for families</h3><p>Made with parents, students and teachers in mind, with care for young users.</p></div>
+                    <div style="--pc: var(--dojo-2)"><h3>Built for families</h3><p>Made with parents, students and teachers in mind, with care for young users.</p></div>
                     <div style="--pc: var(--thinqr)"><h3>Skills over screen time</h3><p>Short sessions that leave you sharper, not hooked.</p></div>
                 </div>
             </div>
@@ -437,17 +445,19 @@
         <div class="wrap">
             <div>© 2026 TriVeer.AI</div>
             <nav aria-label="Footer">
-                <a href="kaid/">KAID</a>
+                <a href="human-dojo/">Human Dojo</a>
                 <a href="thinqr/">ThinQr</a>
                 <a href="thunderbot/">ThunderBot</a>
-                <a href="privacy.html">Privacy</a>
-                <a href="terms.html">Terms</a>
+                <a href="privacy.html">Privacy Policy</a>
+                <a href="terms.html">Terms of Service</a>
                 <a href="mailto:hello@triveer.ai">Contact</a>
+                <a href="human-dojo/#feedback">Feature Request / Feedback</a>
+                <a href="human-dojo/#issue">Raise Issue</a>
             </nav>
             <div class="social">
-                <a href="https://x.com/KAIDbyTriVeer" target="_blank" rel="noopener" aria-label="KAID on X"><svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.737-8.835L2.014 2.25H8.08l4.253 5.622 5.91-5.622Zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
-                <a href="https://www.instagram.com/kaidbytriveer/" target="_blank" rel="noopener" aria-label="KAID on Instagram"><svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg></a>
-                <a href="https://www.facebook.com/profile.php?id=61588521190494" target="_blank" rel="noopener" aria-label="KAID on Facebook"><svg viewBox="0 0 24 24"><path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.97h-1.514c-1.491 0-1.956.93-1.956 1.886v2.267h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/></svg></a>
+                <a href="https://x.com/KAIDbyTriVeer" target="_blank" rel="noopener" aria-label="Human Dojo on X"><svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.737-8.835L2.014 2.25H8.08l4.253 5.622 5.91-5.622Zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+                <a href="https://www.instagram.com/kaidbytriveer/" target="_blank" rel="noopener" aria-label="Human Dojo on Instagram"><svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg></a>
+                <a href="https://www.facebook.com/profile.php?id=61588521190494" target="_blank" rel="noopener" aria-label="TriVeer.AI on Facebook"><svg viewBox="0 0 24 24"><path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.97h-1.514c-1.491 0-1.956.93-1.956 1.886v2.267h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/></svg></a>
             </div>
         </div>
     </footer>
