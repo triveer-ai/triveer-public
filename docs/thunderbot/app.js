@@ -22,6 +22,15 @@
   var PAGE_URL = 'https://triveer.ai/thunderbot/';
   var OFFICE_PHONE = '623-465-4776';
   var MAX_LEN = 1000;
+  // The version of the privacy notice (../privacy.html, section 8) this page
+  // was published with: the same number as that section's data-notice.
+  //   1  only a question rated 👎 is kept (today's notice).
+  //   2  would also cover two things that are built but switched off: keeping
+  //      a question Thunder couldn't answer, and a random number in this
+  //      browser for counting visitors (visitorId below).
+  // The page tells the server this number, and neither happens under 1. To
+  // switch them on, the privacy page has to say so first, in all three languages.
+  var NOTICE = 1;
   var KEEP = 40;                    // messages remembered on this device
   var SCHOOL_HOST = 'anthem.greatheartsamerica.org';   // "Related pages" from here show no site name
   var POP_EVERY = 3;                // Thunder pops out at most once every 3 answers (answers 1, 4, 7…)...
@@ -48,7 +57,9 @@
       code: 'EN', name: 'English', htmlLang: 'en',
       tagline: 'Great Hearts Anthem helper', taglineShort: 'Great Hearts Anthem',
       greet: { morning: 'Hey there, good morning! ☀️', afternoon: 'Hey there! ⚡', evening: 'Hey there, good evening! 🌙', night: 'Hey there, night owl! 🦉' },
-      intro: "I'm Thunder ⚡, built just for Great Hearts Anthem. Ask me anything about Anthem: carline, the calendar, dress code, lunch, AP exams and more, day or night.",
+      intro: "I'm Thunder ⚡, a Great Hearts Anthem helper. Ask me anything: carline, the calendar, dress code, lunch, volunteering and more, day or night.",
+      // The small line under the intro: where the answers come from, so nobody expects what isn't there.
+      introNote: "P.S. I only know the school's public info 😉",
       iAm: "I'm a", aud: { student: 'Student', parent: 'Parent', teacher: 'Teacher' },
       chips: {
         parent: ['How do I report an absence?', 'How does carline work?', "What's the dress code?", 'When is the next break?', 'How do I order lunch?', 'How do I contact the headmaster?'],
@@ -70,6 +81,9 @@
       glitch: 'Oops, something went wrong on my side. Please try again.',
       errorCode: 'Code',
       verifyFail: "I couldn't confirm you're a person. Refresh the page and try again.",
+      tickBox: 'One quick check: please tick the box next to the message box.',
+      teamOn: 'Team mode is on: this browser is left out of the visitor counts.',
+      teamOff: 'Team mode is off: this browser counts as a visitor again.',
       notReady: 'ThunderBot is still getting set up. Please check back soon.',
       recharging: '⚡ ThunderBot is recharging and will be back tomorrow. For anything urgent, call the front office at ' + OFFICE_PHONE + '.',
       dayLimit: "⚡ That's a lot of questions from this network today! I'll be back tomorrow. For anything urgent, call the front office at " + OFFICE_PHONE + '.',
@@ -98,7 +112,8 @@
       code: 'ES', name: 'Español', htmlLang: 'es',
       tagline: 'Ayudante de Great Hearts Anthem', taglineShort: 'Great Hearts Anthem',
       greet: { morning: '¡Hola, buenos días! ☀️', afternoon: '¡Hola, qué tal! ⚡', evening: '¡Hola, buenas noches! 🌙', night: '¡Hola! ¿Aún sin dormir? 🦉' },
-      intro: 'Soy Thunder ⚡, creado especialmente para Great Hearts Anthem. Pregúntame lo que quieras sobre Anthem: la fila de autos, el calendario, el uniforme, el almuerzo, los exámenes AP y más, de día o de noche.',
+      intro: 'Soy Thunder ⚡, un ayudante de Great Hearts Anthem. Pregúntame lo que quieras: fila de autos, calendario, uniforme, almuerzo, voluntariado y más, de día o de noche.',
+      introNote: 'P. D.: Solo conozco la información pública de la escuela 😉',
       iAm: 'Soy', aud: { student: 'Estudiante', parent: 'Padre o madre', teacher: 'Maestro/a' },
       chips: {
         parent: ['¿Cómo reporto una ausencia?', '¿Cómo funciona la fila de autos?', '¿Cuál es el código de vestimenta?', '¿Cuándo son las próximas vacaciones?', '¿Cómo pido el almuerzo?', '¿Cómo contacto al director?'],
@@ -119,6 +134,9 @@
       glitch: 'Uy, algo salió mal de mi lado. Inténtalo de nuevo.',
       errorCode: 'Código',
       verifyFail: 'No pude confirmar que eres una persona. Recarga la página e inténtalo de nuevo.',
+      tickBox: 'Una comprobación rápida: marca la casilla que aparece junto al cuadro de mensaje.',
+      teamOn: 'Modo equipo activado: este navegador no cuenta en las visitas.',
+      teamOff: 'Modo equipo desactivado: este navegador vuelve a contar como visitante.',
       notReady: 'ThunderBot se está preparando. Vuelve pronto.',
       recharging: '⚡ ThunderBot se está recargando y vuelve mañana. Si es urgente, llama a la oficina al ' + OFFICE_PHONE + '.',
       dayLimit: '⚡ ¡Muchas preguntas desde esta red hoy! Vuelvo mañana. Si es urgente, llama a la oficina al ' + OFFICE_PHONE + '.',
@@ -147,7 +165,8 @@
       code: '中文', name: '简体中文', htmlLang: 'zh-Hans',
       tagline: 'Great Hearts Anthem 小助手', taglineShort: 'Great Hearts Anthem',
       greet: { morning: '嗨，早上好！☀️', afternoon: '嗨，你好！⚡', evening: '嗨，晚上好！🌙', night: '嗨，夜猫子！🦉' },
-      intro: '我是 Thunder ⚡，专为 Great Hearts Anthem 打造。关于 Anthem 的任何问题都可以问我：接送车道、校历、着装要求、午餐、AP 考试等等，白天晚上都在。',
+      intro: '我是 Thunder ⚡，Great Hearts Anthem 的小助手。有问题尽管问：接送车道、校历、着装要求、午餐、志愿服务等等，白天晚上都在。',
+      introNote: '附注：我只知道学校公开的信息 😉',
       iAm: '我是', aud: { student: '学生', parent: '家长', teacher: '老师' },
       chips: {
         parent: ['怎么请假（报告缺勤）？', '接送车道是怎么安排的？', '着装要求是什么？', '下一个假期是什么时候？', '怎么订午餐？', '怎么联系校长？'],
@@ -168,6 +187,9 @@
       glitch: '哎呀，我这边出了点问题，请再试一次。',
       errorCode: '代码',
       verifyFail: '无法确认你是真人。请刷新页面后再试。',
+      tickBox: '需要快速验证一下：请勾选输入框旁边的方框。',
+      teamOn: '团队模式已开启：此浏览器不计入访客统计。',
+      teamOff: '团队模式已关闭：此浏览器重新计入访客统计。',
       notReady: 'ThunderBot 正在准备中，请稍后再来。',
       recharging: '⚡ ThunderBot 正在充电，明天回来。如有急事，请致电学校前台：' + OFFICE_PHONE + '。',
       dayLimit: '⚡ 今天这个网络的提问太多啦！我明天回来。如有急事，请致电学校前台：' + OFFICE_PHONE + '。',
@@ -215,6 +237,42 @@
     set: function (k, v) { try { localStorage.setItem('tb.' + k, JSON.stringify(v)); } catch (e) { /* ignore */ } },
     del: function (k) { try { localStorage.removeItem('tb.' + k); } catch (e) { /* ignore */ } }
   };
+
+  // Our own phones and laptops: open the page once as …/thunderbot/?team=on and
+  // this browser is left out of the visitor counts from then on (?team=off puts
+  // it back). It changes nothing else, and anyone may use it.
+  var teamSwitch = (/[?&]team=(on|off)(?:&|$)/.exec(window.location.search) || [])[1] || null;
+  if (teamSwitch === 'on') store.set('team', true);
+  if (teamSwitch === 'off') store.del('team');
+  var TEAM = store.get('team') === true;
+  if (teamSwitch && window.history && window.history.replaceState) {
+    // Out of the address bar, so a copied or shared link doesn't carry it.
+    window.history.replaceState(null, '', window.location.pathname + window.location.hash);
+  }
+
+  // A visitor id for counting, new every day: 22 random characters that say
+  // nothing about who or where this browser is. Without one the server can
+  // only count addresses, and a whole school shares a single address. The
+  // server keeps a daily scramble of it, never the id itself. When storage is
+  // off (private mode, some school browsers) there is no id: a new one on
+  // every visit would count one person many times, so the server counts the
+  // address instead, as it always did.
+  // SWITCHED OFF under privacy notice 1 (see NOTICE): nothing is made, stored
+  // or sent, and the server counts addresses.
+  function visitorId() {
+    if (NOTICE < 2) return null;
+    var today = new Date().toDateString();
+    var v = store.get('visitor');
+    if (!v || v.d !== today || typeof v.id !== 'string') {
+      var bytes = new Uint8Array(22), id = '';
+      var abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+      try { window.crypto.getRandomValues(bytes); } catch (e) { return null; }
+      for (var i = 0; i < bytes.length; i++) id += abc.charAt(bytes[i] & 63);
+      store.set('visitor', { d: today, id: id });
+      v = store.get('visitor');                   // null when storage is off
+    }
+    return v && typeof v.id === 'string' ? v.id : null;
+  }
 
   function pickLang() {
     var prefs = (navigator.languages || [navigator.language || 'en']).map(function (l) { return String(l).toLowerCase(); });
@@ -409,6 +467,7 @@
     $('menuBtn').setAttribute('aria-label', L.menu);
     $('greet').textContent = greeting();
     $('intro').textContent = L.intro;
+    if ($('introNote')) $('introNote').textContent = L.introNote;
     $('whoLabel').textContent = L.iAm;
     $('qLabel').textContent = L.question;
     $('q').placeholder = L.placeholder;
@@ -982,11 +1041,16 @@
 
   // Get a pass for this visit.
   function exchange(token) {
-    var body = { lang: state.lang, audience: state.audience };
+    var body = { lang: state.lang, audience: state.audience, notice: NOTICE };
+    var visitor = visitorId();
+    if (visitor) body.visitor = visitor;
+    if (TEAM) body.team = true;
     if (token) body.turnstile_token = token;
     return post('/chat/session', body).then(function (r) {
       if (r.status !== 200 || !r.data.token) {
-        throw new Error(r.status === 403 ? 'verify' : 'session');
+        var e = new Error(r.status === 403 ? 'verify' : 'session');
+        if (r.status === 403) e.code = CHECK_FAILED.refused;   // the server said no to the person check's result
+        throw e;
       }
       // A new conversation: say so if there are earlier messages on screen.
       if (state.history.length) addDivider();
@@ -995,46 +1059,145 @@
     });
   }
 
+  // ── The person check (Cloudflare Turnstile) ─────────────────────────────
+  // A pass needs a token from the person check, and the check can let us
+  // down in four ways. Each has its own code, so "it said V3" tells us which:
+  //   V1  the check reported an error;
+  //   V2  it showed the visitor a box to tick, and it wasn't ticked in time;
+  //   V3  it gave no result at all;
+  //   V4  our server refused its result.
+  // One code for all four couldn't tell us why a visitor at the school was
+  // told "I couldn't confirm you're a person" after their tab had been open
+  // for over an hour (December 2026); "Try again" then worked at once. So for
+  // V1, V3 and V4 we now try again ourselves first, once, with a brand-new
+  // check, which is all that refreshing the page would do. A first failure
+  // that the second try saved is noted as C1, C3 or C4: not a failure for
+  // the visitor, who only waited a little longer.
+  var CHECK_MS = 25000;          // one try: this long for a result...
+  var CHECK_SHOWN_MS = 120000;   // ...or this long once the check shows a box to tick (that wait is the visitor's)
+  var CHECK_FAILED = { error: 'V1', shown: 'V2', silent: 'V3', refused: 'V4' };
+  var CHECK_SAVED = { error: 'C1', silent: 'C3', refused: 'C4' };
+  var check = null;              // the try in progress: { n: 1 or 2, first: how try 1 failed, timer }
+  var checkGen = 0;              // goes up with every brand-new check; an older check's answers don't count
+
   function settle(err, token) {
     var waiting = state.waiters;
     state.waiters = [];
-    waiting.forEach(function (w) {
-      clearTimeout(w.timer);
-      if (err) w.reject(err); else w.resolve(token);
-    });
+    if (check) clearTimeout(check.timer);
+    check = null;
+    checkHint(false);
+    waiting.forEach(function (w) { if (err) w.reject(err); else w.resolve(token); });
+  }
+
+  // The line above the check's box that says what to do with it. (Not a toast:
+  // that sits right where the box appears, and covered it.)
+  function checkHint(show) {
+    var n = $('tsHint');
+    if (!n) return;
+    n.textContent = show ? t('tickBox') : '';
+    n.hidden = !show;
+  }
+
+  // The try in progress has failed if it isn't done in `ms` (how: a key of CHECK_FAILED).
+  function watchCheck(ms, how) {
+    if (!check) return;
+    clearTimeout(check.timer);
+    check.timer = setTimeout(function () { checkFailed(how); }, ms);
+  }
+
+  function startCheck(n, first) {
+    if (check) clearTimeout(check.timer);
+    checkHint(false);
+    check = { n: n, first: first || null, timer: null };
+    watchCheck(CHECK_MS, 'silent');
+    requestToken(n > 1);
+  }
+
+  function checkFailed(how) {
+    if (!check) return;                              // nobody is waiting any more
+    // Once more, with a brand-new check. (Not while the check's own script
+    // hasn't loaded: there is nothing to make anew, only more waiting.)
+    if (check.n === 1 && CHECK_SAVED[how] && state.tsReady === true) {
+      startCheck(2, how);
+      return;
+    }
+    var e = new Error('verify');
+    e.code = CHECK_FAILED[how];
+    settle(e);
   }
 
   function onToken(token) {
-    // Only for a pass someone is waiting for. Left to itself, the person check
-    // renewed its token every five minutes and each new token was swapped for a
-    // new pass: a new conversation every five minutes (Thunder forgot the
-    // earlier messages), and on a school's one Wi-Fi address, a request per open
-    // tab every five minutes (one tab left open overnight made 88).
-    if (!state.waiters.length) return;
-    exchange(token).then(function (pass) { settle(null, pass); }, function (e) { settle(e); });
+    // A token nobody is waiting for: the check finished after we had given
+    // up (a box ticked late, a slow connection). Without a valid pass we swap
+    // it for one anyway, so "Try again" works at once. With a valid pass it's
+    // dropped: left to itself, the check used to renew its token every five
+    // minutes, and each one became a new pass: a new conversation every
+    // five minutes (Thunder forgot the earlier messages), and on a school's
+    // one Wi-Fi address, a request per open tab every five minutes (one tab
+    // left open overnight made 88).
+    if (!state.waiters.length && state.pass && state.pass.exp > Date.now() + 60000) return;
+    var mine = check;
+    if (mine) clearTimeout(mine.timer);              // the check has done its part; the request has its own waits
+    exchange(token).then(function (pass) {
+      if (mine && mine === check && mine.first) noteFailure(CHECK_SAVED[mine.first]);   // the second try saved it
+      settle(null, pass);
+    }, function (e) {
+      if (mine !== check) return;                    // given up, or started over, meanwhile
+      if (e.message === 'verify' && mine) checkFailed('refused');
+      else settle(e);
+    });
   }
 
-  function requestToken() {
-    if (!state.tsReady || !window.turnstile) return;          // onTurnstileLoad retries
-    try {
-      if (state.widgetId == null) {
-        state.widgetId = window.turnstile.render('#tsBox', {
-          sitekey: SITE_KEY,
-          action: 'thunderbot-session',
-          appearance: 'interaction-only',
-          // A token is asked for when a pass is needed (requestToken), never renewed on its own (see onToken).
-          'refresh-expired': 'never',
-          language: state.lang === 'zh' ? 'zh-cn' : state.lang,
-          callback: onToken,
-          'error-callback': function () { settle(new Error('verify')); },
-          'timeout-callback': function () { settle(new Error('verify')); }
-        });
-      } else {
-        window.turnstile.reset(state.widgetId);
+  // What we ask of one rendering of the check. `gen` is that rendering's
+  // number: once a newer one exists, this one's answers are ignored.
+  function checkOptions(gen) {
+    function live(fn) { return function (arg) { if (gen === checkGen) fn(arg); }; }
+    return {
+      sitekey: SITE_KEY,
+      action: 'thunderbot-session',
+      appearance: 'interaction-only',
+      // A token is asked for when a pass is needed (requestToken), never renewed on its own (see onToken).
+      'refresh-expired': 'never',
+      // After an error the check does nothing more by itself: the second try is ours (checkFailed).
+      retry: 'never',
+      language: state.lang === 'zh' ? 'zh-cn' : state.lang,
+      callback: live(onToken),
+      'error-callback': live(function () { checkFailed('error'); }),
+      'unsupported-callback': live(function () { checkFailed('error'); }),
+      'timeout-callback': live(function () { checkFailed('shown'); }),
+      // The check wants the visitor to tick a box: say so, and give them time to.
+      'before-interactive-callback': live(function () {
+        checkHint(true);
+        watchCheck(CHECK_SHOWN_MS, 'shown');
+      }),
+      // Ticked: the result follows in a moment.
+      'after-interactive-callback': live(function () {
+        checkHint(false);
+        watchCheck(CHECK_MS, 'silent');
+      })
+    };
+  }
+
+  // Ask the check for a token: the one on the page again, or (fresh) a brand-new one.
+  function requestToken(fresh) {
+    if (!state.tsReady || !window.turnstile) return;          // onTurnstileLoad starts it
+    if (fresh) checkGen++;
+    var gen = checkGen;
+    function go() {
+      if (gen !== checkGen || !check) return;                 // given up, or replaced, meanwhile
+      try {
+        if (fresh && state.widgetId != null) {                // throw the old check away
+          window.turnstile.remove(state.widgetId);
+          state.widgetId = null;
+        }
+        if (state.widgetId == null) state.widgetId = window.turnstile.render('#tsBox', checkOptions(gen));
+        else window.turnstile.reset(state.widgetId);
+      } catch (e) {
+        checkFailed('error');
       }
-    } catch (e) {
-      settle(new Error('verify'));
     }
+    // A brand-new check is made a moment later: this may be running inside the old check's own error report.
+    if (fresh) setTimeout(go, 0); else go();
   }
 
   // Resolve with a valid pass, getting a new one if needed.
@@ -1045,20 +1208,15 @@
     // A test copy whose person check couldn't load carries on without it.
     if (DEV && state.tsReady === 'failed') return exchange(null);
     return new Promise(function (resolve, reject) {
-      var w = { resolve: resolve, reject: reject };
-      w.timer = setTimeout(function () {
-        var i = state.waiters.indexOf(w);
-        if (i >= 0) { state.waiters.splice(i, 1); reject(new Error('verify-timeout')); }
-      }, 25000);
-      state.waiters.push(w);
-      if (state.waiters.length === 1) requestToken();
+      state.waiters.push({ resolve: resolve, reject: reject });
+      if (!check) startCheck(1);                              // everyone waiting shares the one check
     });
   }
 
   window.onTurnstileLoad = function () {
     state.tsReady = true;
-    if (state.waiters.length) requestToken();
-    else if (!state.pass) ensurePass().catch(function () { /* the first question will retry */ });
+    if (check) requestToken(false);                           // someone was already waiting for the check to load
+    else if (!state.pass) ensurePass().catch(function () { /* the first question will try again */ });
   };
 
   // If the conversation was reset, say "New session" instead of carrying on
@@ -1155,12 +1313,15 @@
         // Each kind of failure gets its own message and a short code, so a
         // report like "it said N2" tells us where it broke: N = no answer from
         // the server (1 = getting a pass, 2 = the question), T = no answer within
-        // 50 seconds, S = the server refused a pass, P = a mistake on this page.
+        // 50 seconds, V1 to V4 = the person check (see CHECK_FAILED), S = the
+        // server refused a pass, P = a mistake on this page.
         var m = (e && e.message) || '';
         var step = e && e.path === '/chat' ? '2' : '1';
         var code;
         if (m === 'not-ready') { addNotice(t('notReady'), null, 'oops'); code = 'R'; }
-        else if (m.indexOf('verify') === 0) addNotice(t('verifyFail'), text, 'oops', code = 'V');
+        // V2: the check's box wasn't ticked, so say where it is. For the others we have
+        // already tried a brand-new check ourselves; refreshing the page is what's left.
+        else if (m === 'verify') addNotice(t(e.code === CHECK_FAILED.shown ? 'tickBox' : 'verifyFail'), text, 'oops', code = e.code || CHECK_FAILED.error);
         else if (m === 'network') addNotice(t('network'), text, 'oops', code = 'N' + step);
         else if (m === 'timeout') addNotice(t('network'), text, 'oops', code = 'T' + step);
         else if (m === 'session') addNotice(t('busy'), text, 'oops', code = 'S');
@@ -1430,14 +1591,15 @@
   restoreHistory();
   updateSend();
   if (hero && !state.history.length) setTimeout(function () { hero.play('wave'); }, 700);
+  // ?team=on or ?team=off was in the address: say what this browser is now.
+  if (teamSwitch) toast(t(TEAM ? 'teamOn' : 'teamOff'), 6000);
   // A test copy: if the person check hasn't loaded in 4 seconds, carry on without it.
   if (DEV) {
     setTimeout(function () {
       if (state.tsReady) return;
       state.tsReady = 'failed';
-      var waiting = state.waiters;
-      state.waiters = [];
-      waiting.forEach(function (w) { clearTimeout(w.timer); exchange(null).then(w.resolve, w.reject); });
+      if (!state.waiters.length) return;
+      exchange(null).then(function (pass) { settle(null, pass); }, function (e) { settle(e); });
     }, 4000);
   }
 })();
